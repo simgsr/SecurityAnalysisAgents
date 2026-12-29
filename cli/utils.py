@@ -8,6 +8,10 @@ from rich.console import Console
 from cli.models import AnalystType, AssetType
 from securityanalysisagents.llm_clients.api_key_env import get_api_key_env
 from securityanalysisagents.llm_clients.model_catalog import get_model_options
+from securityanalysisagents.provider_catalog import (
+    cli_provider_entries,
+    ollama_local_models_from_tags,
+)
 
 console = Console()
 
@@ -285,20 +289,22 @@ def select_openrouter_model(mode: str) -> str:
 
 
 def _fetch_ollama_models() -> list[str]:
-    """List model IDs the running Ollama server currently serves.
+    """List local, non-cloud chat model IDs the running Ollama server serves.
 
-    Queries the OpenAI-compatible ``/v1/models`` endpoint at the resolved
-    Ollama base URL (``OLLAMA_BASE_URL`` or the localhost default), so the
-    picker mirrors ``ollama list`` instead of a hardcoded set that goes stale.
-    Returns ``[]`` (and warns) when the server is unreachable, letting the
-    caller fall back to the curated cloud defaults from the model catalog.
+    Queries the native ``/api/tags`` endpoint at the resolved Ollama base URL
+    (``OLLAMA_BASE_URL`` or the localhost default), excludes remote/cloud
+    entries and non-chat models, and keeps all installed tool-capable chat
+    models. Returns ``[]`` (and warns) when the server is unreachable.
     """
     import requests
     base_url = os.environ.get("OLLAMA_BASE_URL") or "http://localhost:11434/v1"
+    root = base_url.rstrip("/")
+    if root.endswith("/v1"):
+        root = root[:-3]
     try:
-        resp = requests.get(f"{base_url.rstrip('/')}/models", timeout=5)
+        resp = requests.get(f"{root}/api/tags", timeout=5)
         resp.raise_for_status()
-        return [m["id"] for m in resp.json().get("data", []) if m.get("id")]
+        return ollama_local_models_from_tags(resp.json())
     except Exception as e:
         console.print(f"\n[yellow]Could not list local Ollama models: {e}[/yellow]")
         return []
@@ -307,22 +313,15 @@ def _fetch_ollama_models() -> list[str]:
 def select_ollama_model(mode: str) -> str:
     """Select an Ollama model: curated cloud defaults + whatever is installed.
 
-    The catalog's ``:cloud`` DeepSeek defaults are always offered first (they're
-    proxied by ollama-serve and may not show up in a local pull list); the rest
-    of the list is fetched live from the running server so it reflects the user's
-    actual ``ollama list``. ``mode`` ("quick"/"deep") labels the prompt so the two
-    consecutive Ollama selections are distinguishable, like the other providers.
+    The list is fetched live from the running server so it reflects the user's
+    actual local ``ollama list``. Cloud models live under the dedicated
+    ``ollama_cloud`` provider. ``mode`` ("quick"/"deep") labels the prompt so the
+    two consecutive Ollama selections are distinguishable, like the other providers.
     """
     choices: list[questionary.Choice] = []
     seen: set[str] = set()
-    # Curated cloud defaults first (drop the catalog's trailing "custom" — we
-    # append our own after the live list).
-    for display, value in get_model_options("ollama", mode):
-        if value == "custom":
-            continue
-        choices.append(questionary.Choice(display, value=value))
-        seen.add(value)
-    # Then whatever the server actually serves, de-duped against the defaults.
+    # Whatever the local server actually serves (already filtered to non-cloud,
+    # tool-capable chat models by _fetch_ollama_models).
     for model_id in _fetch_ollama_models():
         if model_id in seen:
             continue
@@ -412,28 +411,9 @@ def _llm_provider_table() -> list[tuple[str, str, str | None]]:
     (convention from the broader Ollama ecosystem); falls back to the
     localhost default when unset.
     """
-    ollama_url = os.environ.get("OLLAMA_BASE_URL") or "http://localhost:11434/v1"
-    return [
-        # Ollama is listed first: it's the local, keyless default and the most
-        # frequently used provider for this workflow.
-        ("Ollama", "ollama", ollama_url),
-        ("OpenAI", "openai", "https://api.openai.com/v1"),
-        ("Google", "google", None),
-        ("Anthropic", "anthropic", "https://api.anthropic.com/"),
-        ("xAI", "xai", "https://api.x.ai/v1"),
-        ("DeepSeek", "deepseek", "https://api.deepseek.com"),
-        ("Qwen", "qwen", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"),
-        ("GLM", "glm", "https://open.bigmodel.cn/api/paas/v4/"),
-        ("MiniMax", "minimax", "https://api.minimax.io/v1"),
-        ("OpenRouter", "openrouter", "https://openrouter.ai/api/v1"),
-        ("Mistral", "mistral", "https://api.mistral.ai/v1"),
-        ("Kimi (Moonshot)", "kimi", "https://api.moonshot.ai/v1"),
-        ("Groq", "groq", "https://api.groq.com/openai/v1"),
-        ("NVIDIA NIM", "nvidia", "https://integrate.api.nvidia.com/v1"),
-        ("Azure OpenAI", "azure", None),
-        ("Amazon Bedrock", "bedrock", None),
-        ("OpenAI-compatible (vLLM, LM Studio, llama.cpp, custom relay)", "openai_compatible", None),
-    ]
+    # Provider metadata is shared with the macOS bridge. Ollama stays first
+    # (local, keyless default), with direct Ollama Cloud immediately after it.
+    return cli_provider_entries()
 
 
 def provider_default_url(provider_key: str) -> str | None:
@@ -737,8 +717,8 @@ def ensure_ollama_model_pulled(model: str, url: str) -> None:
 
     if not _is_local_url(url):
         return  # remote server manages its own models
-    if model.endswith(":cloud"):
-        return  # proxied by ollama-serve, not a local pull
+    if "cloud" in model.lower():
+        return  # cloud models belong to the ollama_cloud provider
     if model in _fetch_ollama_models():
         return  # already available
 

@@ -1,0 +1,61 @@
+x=0.202 y=0.953 w=0.105 h=0.026 | Providers & Keys
+x=0.012 y=0.916 w=0.052 h=0.013 | Workspace
+x=0.198 y=0.906 w=0.026 h=0.013 | Local
+x=0.039 y=0.885 w=0.041 h=0.015 | Analyze
+x=0.509 y=0.883 w=0.099 h=0.021 | Ollama • Cloud
+x=0.225 y=0.877 w=0.074 h=0.013 | Ollama • Local
+x=0.622 y=0.885 w=0.026 h=0.013 | Cloud
+x=0.039 y=0.847 w=0.052 h=0.015 | Providers
+x=0.225 y=0.858 w=0.031 h=0.010 | Ollama
+x=0.510 y=0.856 w=0.036 h=0.013 | Ollama
+x=0.509 y=0.826 w=0.266 h=0.019 | Large hosted models through your Ollama account.
+x=0.016 y=0.803 w=0.045 h=0.019 | Y Run
+x=0.199 y=0.814 w=0.028 h=0.013 | Cloud
+x=0.225 y=0.785 w=0.076 h=0.015 | Ollama • Cloud
+x=0.012 y=0.759 w=0.068 h=0.015 | Python Engine
+x=0.225 y=0.765 w=0.031 h=0.013 | Ollama
+x=0.484 y=0.765 w=0.090 h=0.017 | Ollama API key
+x=0.026 y=0.736 w=0.057 h=0.013 | Engine ready
+x=0.225 y=0.730 w=0.077 h=0.017 | Google Gemini
+x=0.474 y=0.732 w=0.128 h=0.013 | from ollama.com/settings/keys
+x=0.927 y=0.732 w=0.039 h=0.013 | Required
+x=0.026 y=0.720 w=0.100 h=0.013 | SecurityAnalysisAgents
+x=0.225 y=0.710 w=0.031 h=0.016 | Google
+x=0.480 y=0.688 w=0.049 h=0.021 | API key
+x=0.926 y=0.688 w=0.032 h=0.017 | Paste
+x=0.224 y=0.676 w=0.042 h=0.019 | OpenAl
+x=0.225 y=0.659 w=0.032 h=0.015 | OpenAl
+x=0.485 y=0.644 w=0.049 h=0.017 | Save Key
+x=0.561 y=0.642 w=0.063 h=0.021 | Get API Key
+x=0.225 y=0.626 w=0.090 h=0.017 | Anthropic Claude
+x=0.225 y=0.609 w=0.041 h=0.010 | Anthropic
+x=0.475 y=0.605 w=0.119 h=0.015 | Account: OLLAMA_API_KEY
+x=0.225 y=0.575 w=0.047 h=0.013 | XAI Grok
+x=0.224 y=0.556 w=0.015 h=0.013 | ×AI
+x=0.225 y=0.521 w=0.055 h=0.015 | DeepSeek
+x=0.475 y=0.523 w=0.061 h=0.021 | • Models
+x=0.225 y=0.502 w=0.044 h=0.014 | DeepSeek
+x=0.474 y=0.481 w=0.113 h=0.019 | Quick-thinking model
+x=0.632 y=0.481 w=0.132 h=0.019 | deepseek-v4.1-flash
+x=0.225 y=0.468 w=0.105 h=0.017 | Qwen • International
+x=0.225 y=0.452 w=0.058 h=0.011 | Alibaba Cloud
+x=0.474 y=0.435 w=0.110 h=0.019 | Deep-thinking model
+x=0.631 y=0.435 w=0.132 h=0.019 | deepseek-v4.1-flash
+x=0.225 y=0.417 w=0.070 h=0.016 | Qwen • China
+x=0.225 y=0.399 w=0.058 h=0.011 | Alibaba Cloud
+x=0.225 y=0.364 w=0.125 h=0.015 | GLM • ZAI International
+x=0.224 y=0.343 w=0.020 h=0.017 | Z.AI
+x=0.202 y=0.301 w=0.013 h=0.017 | •
+x=0.224 y=0.310 w=0.116 h=0.017 | GLM • BigModel China
+x=0.225 y=0.293 w=0.036 h=0.013 | Zhipu Al
+x=0.224 y=0.257 w=0.089 h=0.017 | MiniMax • Global
+x=0.225 y=0.241 w=0.037 h=0.012 | MiniMax
+x=0.224 y=0.205 w=0.084 h=0.017 | MiniMax • China
+x=0.225 y=0.188 w=0.036 h=0.013 | MiniMax
+x=0.224 y=0.153 w=0.065 h=0.017 | OpenRouter
+x=0.225 y=0.136 w=0.051 h=0.013 | OpenRouter
+x=0.224 y=0.100 w=0.038 h=0.018 | Mistral
+x=0.225 y=0.086 w=0.041 h=0.011 | Mistral Al
+x=0.209 y=0.056 w=0.057 h=0.015 | Engine ready
+x=0.208 y=0.040 w=0.102 h=0.015 | SecurityAnalysisAgents
+x=0.196 y=0.014 w=0.108 h=0.017 | Refresh Choose Folder...

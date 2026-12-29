@@ -8,8 +8,28 @@ Breaking changes within the 0.x line are called out explicitly.
 
 ## [Unreleased]
 
+### Added
+
+- **Native macOS app.** A SwiftUI app now wraps the existing Python engine with
+  an analysis form, provider/key settings, live progress, report viewer/save,
+  checkpoint controls, Keychain-backed API keys, and “Get API Key” buttons.
+  Build with `make macos-app`; the app uses the checkout's `.venv` engine.
+- **Ollama Cloud provider.** Direct `ollama_cloud` access through
+  `https://ollama.com/v1` with `OLLAMA_API_KEY`, exposed in both the CLI and
+  the macOS provider picker alongside keyless local Ollama. Ollama Cloud now
+  discovers the live tool-capable catalog from `ollama.com/api/tags` (28 models
+  at the time of writing), and the local Ollama picker shows every installed
+  non-cloud chat model from `ollama list` while hiding cloud proxies and
+  embedding-only models.
+
 ### Changed
 
+- **Simpler local setup.** `make install` is now the primary install target
+  (and creates `.venv`, installs app + dev tools, and scaffolds `.env`).
+  `make run`, `make test`, and `make lint` bootstrap the environment
+  automatically, so a fresh clone needs only `make install` then `make run`
+  (or just `make run`). `make install-locked` uses `requirements.lock` with
+  Python 3.12; `make setup` and `make setup-locked` remain aliases.
 - **Project renamed TradingAgents → SecurityAnalysisAgents.** The Python package
   (`tradingagents` → `securityanalysisagents`), the installed CLI command
   (`tradingagents` → `securityanalysisagents`), the config env-var prefix

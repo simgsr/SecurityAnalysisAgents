@@ -1,0 +1,73 @@
+name: SecurityAnalysisAgents
+
+options:
+  bundleIdPrefix: com.simgsr
+  createIntermediateGroups: true
+  deploymentTarget:
+    macOS: "14.0"
+  xcodeVersion: "27.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    # Swift macro plugins spawn a helper; disabling the compiler sandbox keeps
+    # that helper working in restricted build environments (same workaround as
+    # the bbtc_sermon SwiftPM build).
+    OTHER_SWIFT_FLAGS: "$(inherited) -disable-sandbox"
+
+targets:
+  SecurityAnalysisAgents:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: SecurityAnalysisAgents
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.simgsr.SecurityAnalysisAgents
+        PRODUCT_NAME: SecurityAnalysisAgents
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Security Analysis Agents
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.finance
+        INFOPLIST_KEY_NSHumanReadableCopyright: SecurityAnalysisAgents is a research tool, not financial advice.
+        INFOPLIST_KEY_NSHighResolutionCapable: YES
+        INFOPLIST_KEY_NSDocumentsFolderUsageDescription: SecurityAnalysisAgents needs access to the project folder in Documents to run its Python analysis engine.
+        INFOPLIST_KEY_NSDesktopFolderUsageDescription: SecurityAnalysisAgents needs access to the project folder on the Desktop to run its Python analysis engine.
+        INFOPLIST_KEY_NSDownloadsFolderUsageDescription: SecurityAnalysisAgents needs access to the project folder in Downloads to run its Python analysis engine.
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_PREVIEWS: YES
+        MARKETING_VERSION: 0.3.1
+        CURRENT_PROJECT_VERSION: 1
+
+  SecurityAnalysisAgentsTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: Tests
+    dependencies:
+      - target: SecurityAnalysisAgents
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.simgsr.SecurityAnalysisAgentsTests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/SecurityAnalysisAgents.app/Contents/MacOS/SecurityAnalysisAgents"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  SecurityAnalysisAgents:
+    build:
+      targets:
+        SecurityAnalysisAgents: all
+        SecurityAnalysisAgentsTests: [test]
+    test:
+      targets:
+        - SecurityAnalysisAgentsTests
+      gatherCoverageData: false

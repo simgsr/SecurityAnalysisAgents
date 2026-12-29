@@ -1,9 +1,10 @@
-PYTHON := .venv/bin/python
+PYTHON ?= python3
+PY := .venv/bin/python
 
 .DEFAULT_GOAL := help
 
 # ── Parameters (append as VAR=value) ──────────────────────────────────────────
-ARGS ?=                        # passthrough flags (lint / run)
+ARGS ?=                        # passthrough flags (lint / run / test)
 
 # ── Help ──────────────────────────────────────────────────────────────────────
 .PHONY: help
@@ -12,10 +13,10 @@ help:
 	@echo "  SecurityAnalysisAgents  —  make <target> [VAR=value ...]"
 	@echo ""
 	@echo "  Setup & run"
-	@echo "    setup                Create .venv (python3), install the package, scaffold .env"
-	@echo "    setup-locked         Same, from pinned requirements.lock (reproducible env)"
-	@echo "    install-dev          Install package + dev tooling (ruff, pytest)"
-	@echo "    run                  Launch the interactive CLI"
+	@echo "    install              Create .venv, install app + dev tools, scaffold .env"
+	@echo "    install-locked       Same, pinned to requirements.lock (Python 3.12)"
+	@echo "    run                  Launch the interactive CLI (installs first if needed)"
+	@echo "    verify               Check imports, CLI help, and dependency consistency"
 	@echo "    demo                 Run the scripted sample analysis (main.py) — uses real, paid LLM calls"
 	@echo ""
 	@echo "  Docker"
@@ -23,51 +24,50 @@ help:
 	@echo "    docker-run           Run the CLI in a container (reads .env)"
 	@echo "    docker-ollama        Run against a bundled Ollama container (local models)"
 	@echo ""
+	@echo "  macOS app"
+	@echo "    macos-app            Build dist/SecurityAnalysisAgents.app"
+	@echo "    macos-test           Run the Swift unit tests"
+	@echo "    macos-run            Build and open the macOS app"
+	@echo "    macos-install        Install app into /Applications (or ~/Applications)"
+	@echo ""
 	@echo "  Developer"
 	@echo "    test                 Run the test suite"
 	@echo "    lint                 Lint with ruff (ARGS=--fix to auto-fix)"
-	@echo "    lock                 Regenerate requirements.lock from the current .venv"
+	@echo "    lock                 Regenerate requirements.lock (Python 3.12)"
 	@echo "    clean                Remove .venv, caches, and build artifacts"
 	@echo ""
-	@echo "  First run:  make setup  ->  edit .env (add an API key)  ->  make run"
+	@echo "  First run:  make install  ->  make run"
+	@echo "  Shortcut:   make run      (creates .venv on first use)"
 	@echo ""
 
 # ── Setup & run ───────────────────────────────────────────────────────────────
-.PHONY: setup setup-locked install-dev run demo _post-setup
-setup:
-	python3 -m venv .venv
-	$(PYTHON) -m pip install --upgrade pip
-	$(PYTHON) -m pip install -e .          # editable install: deps + package on sys.path
-	@$(MAKE) --no-print-directory _post-setup
+.PHONY: install install-locked install-dev setup setup-locked run verify demo
+install:
+	@$(PYTHON) scripts/bootstrap.py --fresh
 
-# Reproducible install: exact pinned versions from requirements.lock. Regenerate
-# the lock after changing deps with `make lock`. `make setup` resolves fresh from
-# the loose pyproject spec instead.
-setup-locked:
-	python3 -m venv .venv
-	$(PYTHON) -m pip install --upgrade pip
-	$(PYTHON) -m pip install -r requirements.lock
-	$(PYTHON) -m pip install -e . --no-deps
-	@$(MAKE) --no-print-directory _post-setup
+# Backwards-compatible aliases for the old target names.
+setup: install
+install-dev: install
+setup-locked: install-locked
 
-install-dev:
-	$(PYTHON) -m pip install -e ".[dev]"
-
-_post-setup:
-	@cp -n .env.example .env 2>/dev/null || true
-	@echo ""
-	@echo "  Setup complete. Next:"
-	@echo "    1. Edit .env          (add at least one provider API key)"
-	@echo "    2. make run           (or: make demo for the scripted sample)"
-	@echo ""
+install-locked:
+	@$(PYTHON) scripts/bootstrap.py --locked
 
 run:
-	$(PYTHON) -m cli.main $(ARGS)
+	@$(PYTHON) scripts/bootstrap.py --quiet
+	$(PY) -m cli.main $(ARGS)
+
+verify:
+	@$(PYTHON) scripts/bootstrap.py --quiet
+	@$(PY) -m pip check
+	@$(PY) -c "import securityanalysisagents, cli.main; print('Imports OK')"
+	@$(PY) -m cli.main --help >/dev/null && echo "CLI OK"
 
 # Scripted sample (NVDA). This makes real LLM calls and can incur cost — set your
 # provider key in .env first.
 demo:
-	$(PYTHON) main.py
+	@$(PYTHON) scripts/bootstrap.py --quiet
+	$(PY) main.py
 
 # ── Docker ────────────────────────────────────────────────────────────────────
 .PHONY: docker-build docker-run docker-ollama
@@ -80,26 +80,46 @@ docker-run:
 docker-ollama:
 	docker compose --profile ollama run --rm securityanalysisagents-ollama
 
+# ── macOS app ─────────────────────────────────────────────────────────────────
+.PHONY: macos-app macos-test macos-run macos-install
+macos-app:
+	bash scripts/build_macos_app.sh
+
+macos-test:
+	@cd macos && xcodegen generate
+	xcodebuild -project macos/SecurityAnalysisAgents.xcodeproj -scheme SecurityAnalysisAgents \
+		-destination 'platform=macOS' -derivedDataPath macos/build test
+
+macos-run: macos-app
+	open dist/SecurityAnalysisAgents.app
+
+macos-install: macos-app
+	bash scripts/install_macos_app.sh
+
 # ── Developer ─────────────────────────────────────────────────────────────────
 .PHONY: test lint lock clean
 test:
-	$(PYTHON) -m pytest $(ARGS)
+	@$(PYTHON) scripts/bootstrap.py --quiet
+	$(PY) -m pytest $(ARGS)
 
 lint:
-	$(PYTHON) -m ruff check . $(ARGS)
+	@$(PYTHON) scripts/bootstrap.py --quiet
+	$(PY) -m ruff check . $(ARGS)
 
 # Pin the currently-resolved environment. --exclude-editable drops the editable
-# self-install (securityanalysisagents) so the lock holds only third-party deps. The lock
-# is platform/Python-specific (regenerated on the maintainer's macOS + py3.12);
-# it backs `make setup-locked`, while `make setup` stays the portable default.
+# self-install (securityanalysisagents) so the lock holds only third-party deps.
+# The committed lock is the maintainer reference set (macOS, Python 3.12), which
+# backs `make install-locked`; use `make install` for the portable unpinned path.
 lock:
+	@$(PYTHON) scripts/bootstrap.py --quiet
+	@$(PY) -c 'import sys; sys.exit("requirements.lock must be generated with Python 3.12 (current %d.%d). Run: make clean && make install PYTHON=python3.12" % sys.version_info[:2]) if sys.version_info[:2] != (3, 12) else None'
 	@printf '%s\n' \
-		'# Pinned, reproducible dependency set for `make setup-locked`.' \
+		'# Pinned, reproducible dependency set for `make install-locked`.' \
 		'# Generated by `make lock` on the maintainer'\''s env (macOS, Python 3.12).' \
 		'# Platform/Python-specific — a reproducibility aid, not a universal constraint.' \
-		'# `make setup` resolves fresh from pyproject.toml and is the portable default.' \
+		'# `make install` resolves fresh from pyproject.toml and is the portable default.' \
 		> requirements.lock
-	$(PYTHON) -m pip freeze --exclude-editable >> requirements.lock
+	$(PY) -m pip freeze --exclude-editable >> requirements.lock
 	@echo "Wrote requirements.lock"
 
 clean:

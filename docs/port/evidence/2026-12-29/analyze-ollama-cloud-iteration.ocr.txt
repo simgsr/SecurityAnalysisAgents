@@ -1,0 +1,36 @@
+x=0.202 y=0.955 w=0.084 h=0.021 | New Analysis
+x=0.012 y=0.918 w=0.054 h=0.013 | Workspace
+x=0.038 y=0.883 w=0.045 h=0.017 | Analyze
+x=0.336 y=0.870 w=0.071 h=0.013 | Announcements
+x=0.039 y=0.846 w=0.050 h=0.016 | Providers
+x=0.336 y=0.845 w=0.327 h=0.017 | For more information please visit https://github.com/TauricResearch
+x=0.017 y=0.803 w=0.044 h=0.019 | y Run
+x=0.334 y=0.797 w=0.300 h=0.021 | Trading-R1 Technical Report: https://arxiv.org/abs/2509.11420
+x=0.012 y=0.759 w=0.068 h=0.015 | Python Engine
+x=0.026 y=0.736 w=0.057 h=0.013 | Engine ready
+x=0.025 y=0.720 w=0.102 h=0.013 | SecurityAnalysisAgents
+x=0.302 y=0.715 w=0.048 h=0.020 | Security
+x=0.302 y=0.668 w=0.036 h=0.021 | Ticker
+x=0.456 y=0.669 w=0.186 h=0.021 | SPY, 0700.HK, BTC-USD, GC=F
+x=0.856 y=0.674 w=0.026 h=0.021 | SPY
+x=0.302 y=0.619 w=0.081 h=0.017 | Detected asset
+x=0.849 y=0.623 w=0.028 h=0.015 | Stock
+x=0.304 y=0.573 w=0.070 h=0.015 | Analysis date
+x=0.818 y=0.571 w=0.064 h=0.020 | 29/12/2026
+x=0.302 y=0.525 w=0.141 h=0.013 | Dates after today are not allowed.
+x=0.302 y=0.452 w=0.054 h=0.019 | Coverage
+x=0.301 y=0.408 w=0.081 h=0.019 | Market Analyst
+x=0.302 y=0.362 w=0.097 h=0.019 | Sentiment Analyst
+x=0.301 y=0.316 w=0.074 h=0.019 | News Analyst
+x=0.302 y=0.270 w=0.118 h=0.021 | Fundamentals Analyst
+x=0.301 y=0.226 w=0.086 h=0.019 | Research depth
+x=0.765 y=0.226 w=0.089 h=0.019 | Shallow • 1 round
+x=0.302 y=0.178 w=0.089 h=0.019 | Output language
+x=0.814 y=0.178 w=0.039 h=0.021 | English
+x=0.301 y=0.109 w=0.076 h=0.019 | LLM provider
+x=0.301 y=0.067 w=0.049 h=0.017 | Provider
+x=0.776 y=0.067 w=0.077 h=0.017 | Ollama • Cloud
+x=0.302 y=0.015 w=0.114 h=0.024 | Quick-thinking model
+x=0.452 y=0.019 w=0.061 h=0.019 | Model ID
+x=0.709 y=0.019 w=0.132 h=0.019 | deepseek-v4.1-flash
+x=0.856 y=0.025 w=0.023 h=0.013 | VV

@@ -37,6 +37,9 @@ PROVIDER_API_KEY_ENV: dict[str, str | None] = {
     "nvidia":     "NVIDIA_API_KEY",
     # Local runtimes do not authenticate.
     "ollama":     None,
+    # Direct Ollama Cloud API (https://ollama.com/v1) uses an account key.
+    # Local Ollama remains keyless and uses the local daemon.
+    "ollama_cloud": "OLLAMA_API_KEY",
     # Generic OpenAI-compatible endpoint: the client reads this when set (keyed
     # relays), but it is marked key-optional in the provider registry so the CLI
     # never forces a prompt and keyless local servers still work.

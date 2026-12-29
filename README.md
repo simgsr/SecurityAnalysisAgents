@@ -97,42 +97,59 @@ Our framework decomposes complex trading tasks into specialized roles.
 
 ### Quick start
 
+You need Python 3.10+ and `make`. No conda, Node, or manual virtualenv activation
+is required for the local install.
+
 ```bash
-git clone https://github.com/TauricResearch/SecurityAnalysisAgents.git
+git clone https://github.com/simgsr/SecurityAnalysisAgents.git
 cd SecurityAnalysisAgents
-make setup          # create .venv, install the package, scaffold .env
-# edit .env and add at least one provider API key (see Required APIs below)
+make install        # create .venv, install the app + dev tools, create .env
 make run            # launch the interactive CLI
 ```
 
-`make setup` builds an isolated `.venv` (Python 3.10+) and installs everything with
-`pip install -e .` — no conda required. Every `make` target invokes `.venv/bin/python`
-directly, so you never have to activate the environment by hand. Run `make` with no
-target for the full list (setup, run, demo, docker, test, lint, lock, clean).
+`make run` is the shortcut: it runs the same bootstrap automatically when
+`.venv` is missing or `pyproject.toml` has changed, so after cloning you can
+go straight to `make run`. The Python `make` targets invoke `.venv/bin/python`
+directly, so there is no `source .venv/bin/activate` step.
 
-#### Auto-activate on `cd` (optional, via direnv)
+`make install` copies `.env.example` to `.env` only when `.env` does not exist;
+an existing `.env` is never overwritten. You do not need an API key to start:
+the default provider is Ollama. For a hosted provider, add one key to `.env` or
+paste it when the CLI prompts for it.
 
-If you'd like the venv to activate and `.env` to load automatically whenever you `cd`
-into the project, install [direnv](https://direnv.net) once:
+If your `python3` is older than 3.10, pick a compatible interpreter explicitly:
+`make install PYTHON=/path/to/python3.12`.
+
+Verify the install without making any LLM calls, then run the developer checks:
 
 ```bash
-brew install direnv                                # or your package manager
-echo 'eval "$(direnv hook zsh)"' >> ~/.zshrc       # bash: direnv hook bash
-exec $SHELL                                         # reload the shell
-direnv allow                                        # approve this repo's .envrc once
+make verify         # dependency check + imports + CLI help
+make test           # test suite
+make lint           # ruff
 ```
 
-direnv is strictly optional — the committed `.envrc` only wires up the venv and `.env`,
-and every `make` target works fine without it.
+Run `make` with no target for the full command list (install, run, verify,
+demo, docker, test, lint, lock, clean).
+
+#### Optional: auto-activate on `cd`
+
+`make` already handles `.venv` for you. If you also want `cd` to activate it and
+load `.env`, install [direnv](https://direnv.net), hook it into your shell, and
+run `direnv allow` once in this folder. The committed `.envrc` only adds
+`.venv/bin` to `PATH` and loads `.env`; it is strictly optional.
 
 #### Reproducible install
 
-`make setup` resolves fresh from `pyproject.toml`. For an exact, pinned environment
-(the maintainer's macOS + Python 3.12 reference set), use the checked-in lock instead:
+`make install` resolves fresh from `pyproject.toml`. For the exact pinned
+reference set (maintainer's macOS + Python 3.12), use the checked-in lock:
 
 ```bash
-make setup-locked   # installs the pinned versions from requirements.lock
+make install-locked   # uses Python 3.12 and installs requirements.lock
 ```
+
+`make install-locked` recreates `.venv` with Python 3.12 if needed and fails
+with an actionable message when no `python3.12` is installed. The lock is
+platform/Python-specific, so use `make install` on other platforms.
 
 ### Docker
 
@@ -147,9 +164,15 @@ For local models with Ollama:
 make docker-ollama    # docker compose --profile ollama run --rm securityanalysisagents-ollama
 ```
 
-### Required APIs
+### Choose an LLM provider
 
-SecurityAnalysisAgents supports multiple LLM providers. Set the API key for your chosen provider:
+The default provider is Ollama, so no API key is required for local models.
+Install it from [ollama.com/download](https://ollama.com/download) and make sure
+`ollama` is on your `PATH`; the CLI starts a local server when needed. Cloud proxy
+models (the default `:cloud` models) use a one-time `ollama signin` on the host.
+
+For a hosted provider, set the key for the provider you choose in `.env`
+(created by `make install`) or export it in your shell. You only need one:
 
 ```bash
 export OPENAI_API_KEY=...          # OpenAI (GPT)
@@ -164,30 +187,93 @@ export ZHIPU_CN_API_KEY=...        # GLM via BigModel (China, open.bigmodel.cn)
 export MINIMAX_API_KEY=...         # MiniMax — Global (api.minimax.io)
 export MINIMAX_CN_API_KEY=...      # MiniMax — China (api.minimaxi.com)
 export OPENROUTER_API_KEY=...      # OpenRouter
+export OLLAMA_API_KEY=...          # Ollama Cloud (ollama.com/v1; local Ollama needs no key)
 export ALPHA_VANTAGE_API_KEY=...   # Alpha Vantage
 ```
 
 For Azure OpenAI, copy `.env.enterprise.example` to `.env.enterprise` and fill in your credentials.
 
-For AWS Bedrock, install the extra with `pip install ".[bedrock]"`, set `llm_provider: "bedrock"`, configure AWS credentials (environment variables, `~/.aws/credentials`, or an IAM role) and `AWS_DEFAULT_REGION`, and use a Bedrock model ID, e.g. `us.anthropic.claude-opus-4-8-v1:0`.
+For AWS Bedrock, install the extra with `.venv/bin/python -m pip install -e ".[bedrock]"`, set `llm_provider: "bedrock"`, configure AWS credentials (environment variables, `~/.aws/credentials`, or an IAM role) and `AWS_DEFAULT_REGION`, and use a Bedrock model ID, e.g. `us.anthropic.claude-opus-4-8-v1:0`.
 
 For local models, use Ollama. In the interactive CLI it's the **first** entry in the "Select your LLM Provider" menu; choose it and — when the endpoint is local and no server is running — the CLI auto-starts `ollama serve` for you (it must be installed and on your `PATH`; a remote `OLLAMA_BASE_URL` is left untouched). You can also set it non-interactively with `llm_provider: "ollama"`. The default endpoint is `http://localhost:11434/v1`; set `OLLAMA_BASE_URL` to point at a remote `ollama-serve`. After you pick your thinking-agent models, the CLI auto-pulls any that aren't already present locally (`:cloud` proxy models and remote endpoints are skipped). Pick "Custom model ID" in the CLI for any model not listed by default; you can still pull manually with `ollama pull <name>`.
 
 For any other OpenAI-compatible server (vLLM, LM Studio, llama.cpp, or a custom relay), use `llm_provider: "openai_compatible"` and set the endpoint via `backend_url` (or `SECURITYANALYSISAGENTS_LLM_BACKEND_URL`), e.g. `http://localhost:8000/v1` for vLLM or `http://localhost:1234/v1` for LM Studio. The model is whatever your server serves. No key is needed for local servers; set `OPENAI_COMPATIBLE_API_KEY` when the endpoint requires one.
 
-Alternatively, copy `.env.example` to `.env` and fill in your keys:
-```bash
-cp .env.example .env
-```
-
 ### CLI Usage
 
 Launch the interactive CLI:
 ```bash
-securityanalysisagents          # installed command
-python -m cli.main     # alternative: run directly from source
+make run                        # recommended; bootstraps .venv if needed
+.venv/bin/python -m cli.main    # same CLI directly, without make
 ```
+After activating `.venv` (optional), the installed `securityanalysisagents`
+command is also available; `make run ARGS="--help"` shows non-interactive help.
 You will see a screen where you can select your desired tickers, analysis date, LLM provider, research depth, and more.
+
+### Native macOS app
+
+The repository now includes a native SwiftUI macOS app. It keeps the Python
+analysis engine and adds a desktop workflow for the same analysis form, live
+progress, report viewing/saving, checkpoints, and provider/key management.
+
+Requirements:
+
+- macOS 14+ and Xcode
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`
+- The Python engine environment: `make install` in this checkout
+
+Build and open it:
+
+```bash
+make macos-app      # builds dist/SecurityAnalysisAgents.app
+make macos-run      # builds and opens the app
+make macos-install  # installs the app into /Applications (or ~/Applications)
+make macos-test     # runs the Swift unit tests
+```
+
+`make macos-run` only opens the local `dist/` build — it does **not** add the
+app to Launchpad or Spotlight. Run `make macos-install` once to install
+`SecurityAnalysisAgents.app` into `/Applications` (or `~/Applications` when
+that folder is not writable), then open it from Launchpad/Spotlight.
+
+The app is repo-backed (the same pattern as the bbtc_sermon reference app): it
+locates the checkout and its `.venv`, then launches
+`python -m securityanalysisagents.macos_bridge`. If the checkout is not found,
+use **Providers → Choose Folder…** or set
+`SECURITYANALYSISAGENTS_ENGINE_ROOT`. The `.app` does not embed a Python
+runtime; run `make install` in the checkout first.
+
+If the checkout lives in Documents, Desktop, or Downloads, macOS may ask for
+access to that folder on first launch (for example: “SecurityAnalysisAgents
+would like to access files in your Documents folder”). Choose **Allow** so the
+app can launch its Python engine. The app explains this reason in the system
+permission prompt.
+
+The **Providers** sidebar contains:
+
+- **Ollama · Local** — keyless local inference with live model discovery,
+  endpoint refresh, start/open Ollama, and model pull controls. Its model
+  picker lists every installed non-cloud chat/tool model from `ollama list`;
+  embedding-only models are excluded.
+- **Ollama · Cloud** — direct `https://ollama.com/v1` access using
+  `OLLAMA_API_KEY`. Its model picker lists all completion-capable, tool-capable
+  models available from `https://ollama.com/api/tags` (28 at the time of
+  writing) and can refresh the catalog in place.
+- **Google Gemini** and every existing hosted provider (OpenAI, Anthropic,
+  xAI, DeepSeek, Qwen/GLM/MiniMax regions, OpenRouter, Mistral, Kimi, Groq,
+  NVIDIA NIM, Azure, Bedrock, OpenAI-compatible).
+
+Provider keys are stored in macOS Keychain (service
+`com.simgsr.SecurityAnalysisAgents`) and passed to the engine only as child
+process environment variables. An existing `.env` or shell environment remains
+a fallback; the app never rewrites `.env`. Missing keys show a per-provider
+“API key required” state. Each key-bearing provider has a **Get API Key**
+button that opens its official key page (the same pattern as the reference
+app). A saved key is labeled as Keychain configuration, not as proof the
+provider is reachable.
+
+Optional Alpha Vantage and FRED data keys remain `.env`/environment settings
+for the Python engine; the default yfinance data path needs no key.
 
 ### Markets and tickers
 

@@ -77,6 +77,45 @@ _MINIMAX_MODELS: dict[str, list[ModelOption]] = {
     ],
 }
 
+# Tool-capable models published by ollama.com/api/tags (28 of 30 at the time
+# this list was captured). The bridge refreshes this list from the live public
+# catalog; these entries are the offline fallback. Keep the curated three
+# first so the existing default selections stay stable.
+_OLLAMA_CLOUD_MODELS = [
+    "deepseek-v4.1-flash",
+    "gpt-oss:120b",
+    "gemma4:31b",
+    "beam",
+    "deepseek-v4-pro:0813",
+    "deepseek-v4.1-flash:1017",
+    "deepseek-v4.1-flash:1214",
+    "ergo",
+    "glm-5.2",
+    "glm-5.3",
+    "glm-5.3-flash",
+    "glm-5.4",
+    "gpt-oss:20b",
+    "hy4",
+    "inkling-2-small",
+    "kimi-k2.6",
+    "kimi-k2.7-code",
+    "kimi-k3",
+    "kimi-k3.1-pro",
+    "mimo-v2.6-flash",
+    "mimo-v2.6-pro",
+    "minimax-m3",
+    "minimax-m3.1-flash",
+    "mistral-large-4",
+    "muse-spark-open",
+    "nemotron-3-super",
+    "nemotron-3-ultra",
+    "nemotron-3.5-super",
+]
+
+_OLLAMA_CLOUD_OPTIONS = [
+    (name, name) for name in _OLLAMA_CLOUD_MODELS
+] + [("Custom model ID", "custom")]
+
 
 MODEL_OPTIONS: ProviderModeOptions = {
     "openai": {
@@ -164,16 +203,16 @@ MODEL_OPTIONS: ProviderModeOptions = {
     # signed in via `ollama signin`) and may not appear in a local pull list.
     # Labels omit a "local" marker since the endpoint is configurable via
     # OLLAMA_BASE_URL and the resolved URL is shown by confirm_ollama_endpoint().
-    "ollama": {
-        "quick": [
-            ("DeepSeek V4 Flash (cloud) - Fast, thinking + non-thinking", "deepseek-v4-flash:cloud"),
-            ("Custom model ID", "custom"),
-        ],
-        "deep": [
-            ("DeepSeek V4 Pro (cloud) - Latest flagship", "deepseek-v4-pro:cloud"),
-            ("DeepSeek V4 Flash (cloud) - Fast, supports thinking", "deepseek-v4-flash:cloud"),
-            ("Custom model ID", "custom"),
-        ],
+    # Local Ollama lists the models the running server actually has (via the
+    # macOS bridge / CLI). Cloud-proxy models are reached through the dedicated
+    # ollama_cloud provider, so there is no hard-coded local default here.
+    "ollama": _CUSTOM_ONLY,
+    # Direct Ollama Cloud API (https://ollama.com/v1). Unlike the local
+    # ``:cloud`` proxy models above, these are served by ollama.com itself and
+    # require OLLAMA_API_KEY.
+    "ollama_cloud": {
+        "quick": _OLLAMA_CLOUD_OPTIONS,
+        "deep": _OLLAMA_CLOUD_OPTIONS,
     },
     # Generic OpenAI-compatible endpoint: the model is whatever the user's
     # server serves, so only "Custom model ID" is offered.

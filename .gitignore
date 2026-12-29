@@ -3,6 +3,10 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+# macOS Finder metadata
+.DS_Store
+**/.DS_Store
+
 # C extensions
 *.so
 
@@ -224,3 +228,7 @@ __marimo__/
 # Enterprise env file (secrets) and generated run reports
 .env.enterprise
 reports/
+
+# Native macOS build products and generated Xcode project
+macos/build/
+macos/SecurityAnalysisAgents.xcodeproj/

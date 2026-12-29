@@ -1,0 +1,42 @@
+x=0.202 y=0.956 w=0.084 h=0.019 | New Analysis
+x=0.011 y=0.916 w=0.054 h=0.015 | Workspace
+x=0.038 y=0.882 w=0.045 h=0.018 | Analyze
+x=0.336 y=0.870 w=0.071 h=0.013 | Announcements
+x=0.017 y=0.845 w=0.071 h=0.017 | ~ Providers
+x=0.336 y=0.847 w=0.070 h=0.015 | For more infor
+x=0.592 y=0.847 w=0.071 h=0.015 | uricResearch
+x=0.016 y=0.803 w=0.045 h=0.021 | y Run
+x=0.337 y=0.801 w=0.054 h=0.015 | Trading-R1
+x=0.608 y=0.801 w=0.026 h=0.015 | 1420
+x=0.012 y=0.759 w=0.068 h=0.015 | Python Engine
+x=0.026 y=0.736 w=0.057 h=0.013 | Engine ready
+x=0.022 y=0.718 w=0.105 h=0.016 | SecurityAnalysisAgents
+x=0.302 y=0.715 w=0.048 h=0.020 | Security
+x=0.410 y=0.718 w=0.167 h=0.017 | "SecurityAnalysisAgents.app"
+x=0.408 y=0.696 w=0.178 h=0.021 | would like to access files in your
+x=0.302 y=0.672 w=0.035 h=0.017 | Ticker
+x=0.408 y=0.678 w=0.103 h=0.019 | Documents folder.
+x=0.613 y=0.674 w=0.029 h=0.017 | GC=F
+x=0.855 y=0.674 w=0.026 h=0.019 | SPY
+x=0.422 y=0.634 w=0.060 h=0.013 | Don't Allow
+x=0.536 y=0.634 w=0.029 h=0.013 | Allow
+x=0.304 y=0.621 w=0.080 h=0.015 | Detected asset
+x=0.849 y=0.623 w=0.028 h=0.015 | Stock
+x=0.304 y=0.573 w=0.070 h=0.018 | Analysis date
+x=0.818 y=0.571 w=0.064 h=0.019 | 29/12/2026
+x=0.302 y=0.525 w=0.141 h=0.013 | Dates after today are not allowed.
+x=0.302 y=0.452 w=0.054 h=0.019 | Coverage
+x=0.301 y=0.408 w=0.081 h=0.019 | Market Analyst
+x=0.302 y=0.362 w=0.097 h=0.019 | Sentiment Analyst
+x=0.301 y=0.316 w=0.074 h=0.019 | News Analyst
+x=0.302 y=0.270 w=0.116 h=0.021 | Fundamentals Analyst
+x=0.301 y=0.226 w=0.086 h=0.019 | Research depth
+x=0.765 y=0.226 w=0.090 h=0.017 | Shallow • 1 round
+x=0.302 y=0.178 w=0.089 h=0.019 | Output language
+x=0.815 y=0.177 w=0.039 h=0.020 | English
+x=0.301 y=0.108 w=0.076 h=0.023 | LLM provider
+x=0.301 y=0.067 w=0.049 h=0.017 | Provider
+x=0.776 y=0.065 w=0.078 h=0.019 | Google Gemini
+x=0.203 y=0.016 w=0.355 h=0.021 | A Google Gemini needs GOOGLE_API_KEY. Add it under Providers.
+x=0.797 y=0.019 w=0.062 h=0.017 | Reset Form
+x=0.900 y=0.016 w=0.073 h=0.020 | Run Analysis
