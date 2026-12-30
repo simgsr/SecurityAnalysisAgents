@@ -224,6 +224,19 @@ engine's state log after a relaunch. A final Financial Report Writer step
 turns the team's working papers into the titled **Investment Committee Brief**
 shown first in the report.
 
+A separate **Research** sidebar destination adds the `finance-00-workflow`
+evidence-first, long-horizon equity research MVP for one listed operating
+company. It asks for a ticker, evidence cut-off and holding horizon, builds an
+S#-indexed evidence register from vendor annual statements and a dated quote
+(Grade C statements, Grade B quote), runs the vendored deterministic
+`finance_calc.py` metrics and FCFF/reverse DCF, assigns the non-compensating
+G1–G4 gates and returns `CANDIDATE | WATCH | PASS | NO THESIS` with a memo,
+countercase, pre-mortem and data gaps. It is a research conclusion, not a
+trading signal, price target or personalized advice. Vendor-only data cannot
+make G3 `MET`, so no `CANDIDATE` is emitted without primary filing evidence.
+The result is saved under `~/.securityanalysisagents/research/` for **Open Last
+Research** and reuses the report reader and export/share menu.
+
 Requirements:
 
 - macOS 14+ and Xcode

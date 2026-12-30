@@ -1,0 +1,54 @@
+y=0.967 x=0.015 00
+y=0.964 x=0.203 Equity Research
+y=0.923 x=0.012 Workspace
+y=0.930 x=0.324 Falsifier: A company disclosure or vendor data cut showing that a large share of FY2026's 15.06% revenue growth came from a
+y=0.913 x=0.324 single non-recurring source (one product cycle, one region, or one accounting effect), which would break the aggregate-level
+y=0.892 x=0.016 W Analyze
+y=0.897 x=0.324 explanation.
+y=0.855 x=0.036 Research
+y=0.842 x=0.324 G2 • Durable advantage
+y=0.841 x=0.781 • CONDITIONAL
+y=0.815 x=0.019 ~• Providers
+y=0.812 x=0.327 The 'benefit' half of the gate is strongly evidenced: ROIC of 1.036 in FY2026 (calculator), gross margin 48.79%
+y=0.795 x=0.324 and operating margin 33.01% (S48, S49), FCF conversion of 1.03 (S58, S59), and a 48.8% gross margin
+y=0.775 x=0.017 1 Run
+y=0.775 x=0.326 sustained while revenue grew — margins that tar exceed commodity hardware economics imply real pricing
+y=0.757 x=0.327 power. Net debt/EBITDA of 0.136 shows the advantage is not leverage-financed.
+y=0.727 x=0.012 Python Engine
+y=0.732 x=0.324 Against: The 'barrier' half is not documented in the supplied evidence: there is no market-share, switching-
+y=0.704 x=0.023 Engine ready
+y=0.715 x=0.326 cost, ecosystem, brand, or supply-chain data, so the durability of the advantage is inferred from the returns
+y=0.688 x=0.012 • SecurityAnalysisAgents
+y=0.697 x=0.326 themselves rather than evidenced. Returns this high (ROIC > 1.0) are themselves a competitive attractant, and
+y=0.678 x=0.324 nothing in the pack addresses imitation pressure. Also, only 4 fiscal years of data limit the durability read.
+y=0.656 x=0.326 Falsifier: A sustained multi-year decline in gross margin (e.g., below the 44% area from the 48.79% FY2026 level) accompanied
+y=0.640 x=0.326 by revenue growth slowing to below the 7.70% three-year CAGR, which would show the pricing benefit eroding without a
+y=0.623 x=0.326 documented barrier defending it.
+y=0.570 x=0.327 G3 • Stewardship and accounts
+y=0.569 x=0.782 • UNRESOLVED
+y=0.540 x=0.326 Circumstantial positives from Grade C data: CFO exceeded net income in FY2026 (145,097M vs 132,175M;
+y=0.521 x=0.327 S58, S50), the accrual ratio is slightly negative (-0.034, calculator), SBC is contained at 2.88% of revenue
+y=0.502 x=0.327 (S60), shares outstanding declined -2.23%/yr over FY2023-FY2026 (S12, S27, S42, S57; calculator
+y=0.483 x=0.327 diluted_share_count_cagr), and leverage is minimal (net debt/EBITDA 0.136; S55, S56).
+y=0.460 x=0.326 Against: The governing constraint: all statements are vendor Grade C (Yahoo Finance via yfinance), no audited
+y=0.441 x=0.326 filing or Grade A filing locator was retrieved, so the accounts' reliability cannot be verified and G3 cannot be
+y=0.425 x=0.324 MET by rule. Specific checkable gaps: interest expense is missing for FY2024-FY2026
+y=0.405 x=0.327 (interest_coverage_latest is null), FY2024 equity fell to 56,950M while debt remained above 100bn (S24, S25)
+y=0.386 x=0.324 with no cash flow statement detail supplied to explain the capital-return program, and minority interest/
+y=0.369 x=0.327 preferred stock are treated as zero only by convention.
+y=0.346 x=0.327 Falsifier: Retrieval of the audited annual filing (Grade A) with a segment note and full cash flow statement: clean audit opinion,
+y=0.331 x=0.326 reconciled SBC and buyback disclosures, and stated interest expense would move this gate toward MET; any restatement or
+y=0.314 x=0.324 auditor change would resolve it NOT MET.
+y=0.259 x=0.327 G4 • Price and margin of safety
+y=0.259 x=0.802 • NOT MET
+y=0.229 x=0.327 At the 2026-12-29 price of 343.40 USD/share, the base FCFF DCF is 185.15, the conservative sensitivity end is
+y=0.211 x=0.326 152.64, and the Bear/Bull scenario values are 149.22 / 218.83.
+y=0.187 x=0.327 Against: G4 is NOT MET: the current price is above the base DCF value. Apple is a listed, non-financial
+y=0.168 x=0.326 operating company (vendor type EQUITY) with strongly positive and consistent free cash flow (136,056M USD
+y=0.150 x=0.324 in FY2026 from CFO 145,097M less capex 9,041M; S58, S59), quote and reporting currencies both USD, and
+y=0.133 x=0.326 no mechanical limitation flagged. A 5-year horizon matches the stated holding period. Main assumptions:
+y=0.114 x=0.327 FY2026 FCF is a durable base; growth scenarios bracket the 7.70% three-year revenue CAGR (bear, welli
+y=0.095 x=0.326 below), roughly match it with modest margin support (base), and extrapolate part of the FY2026 +15.06%
+y=0.077 x=0.324 acceleration (bull). This would be invalidated if FY2026's growth or margin mix proves non-recurring, if the
+y=0.061 x=0.324 miccinn interect evnenca/cenment data channac tha FCF nicture or if the Grada C ctatemente materiallv
+y=0.026 x=0.916 Run Again

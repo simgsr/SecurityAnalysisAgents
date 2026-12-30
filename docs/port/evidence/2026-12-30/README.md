@@ -2,8 +2,8 @@
 
 Reviewed artifact: `dist/SecurityAnalysisAgents.app`, bundle
 `com.simgsr.SecurityAnalysisAgents`, version 0.3.1 (1), Release, Apple
-Development signed (`codesign --verify --deep --strict` OK), built 11:36
-local; binary sha256 starts `a095149086271364c9722352`.
+Development signed (`codesign --verify --deep --strict` OK), built 12:15
+local; binary sha256 starts `76335bc42527e4c4d371f4eb`.
 
 System appearance was **Dark**; the light images were taken with the app-local
 `SAA_AppearanceOverride` default (`light`), which was removed afterwards. No
@@ -20,13 +20,17 @@ global appearance setting was changed.
 | `tcc-onboarding-hint.png` | After the final rebuild the macOS Documents-folder prompt reappeared and the Python bridge waited >4 s. This app-window capture shows the new **EngineAccessHint** on Analyze: “Allow access to your Documents folder?”, guidance to click the system prompt, and the **Open Files & Folders Settings** + **Refresh** buttons. The system prompt was not answered by the reviewer. |
 | `report-chart-rendered.png` | SwiftUI `ReportChartView` rendered offscreen through `ImageRenderer` (`testChartViewRendersANonEmptyImage`) with the live writer’s chart values, on white, light appearance (1240×640 px): title, subtitle, six bar labels and the source caption are visible; `.ocr.txt` lists them. |
 | `installed-kspi-report.png` | Launched the **installed** `/Applications/SecurityAnalysisAgents.app` (11:36 build, SHA prefix `a0951490…`): Engine ready → Run → Open Last Saved Report → the KSPI 2026-12-30 report renders as `Investment Committee Brief · 1,181 words · 6 min read` with title/subtitle/headings/wrapped paragraphs. AX tree: 280,110 chars, 189 `AXHeading`, 1,575 `AXStaticText`. This is the proof the installed copy carries the renderer (the previous /Applications copy was the old Dec 29 build). |
+| `research-aapl-dark-top.png` | The **Equity Research** destination on the 12:15 installed build (dark), auto-loading the saved AAPL 2026-12-30 result: `Apple Inc.`, `WATCH`, AAPL evidence cut-off 2026-12-30, price date 2026-12-29, 5 years, USD. Ticker field synced to AAPL. |
+| `research-aapl-light-top.png` | Same Research state in light appearance: input card, provider/model line, saved-result banner, verdict, gates and the pinned bottom bar (`Run Again`). |
+| `research-aapl-light-gates.png` | Light appearance after scrolling: G1–G4 gate cards (`CONDITIONAL`, `CONDITIONAL`, `UNRESOLVED`, `NOT MET`) with evidence for, against and falsifier. |
+| `research-aapl-light-report.png` | Light appearance of the rendered research memo: the evidence table (`ID / Evidence / Period / Value / Grade / Type`) and section headings 1–9. After scroll: 85,981-char AX tree / 41 AXHeading / 568 AXStaticText. |
+
 
 `.ocr.txt` files are the Vision OCR transcripts of each image
 (`/tmp/ocr` helper: Vision `VNRecognizeTextRequest`, accurate, no language
 correction, sorted into reading order). Report screenshots were captured on
 the 09:30 build; the 09:42 build added the onboarding hint and table labels;
-the final installed copy was re-verified at 11:36
-(`installed-kspi-report.png`). CUA
+the report viewer was re-verified at 11:36 (`installed-kspi-report.png`) and the Equity Research build (12:15) by the `research-aapl-*` screenshots. CUA
 screenshots themselves are not
 available to this model (`MODEL_DOES_NOT_SUPPORT_IMAGES`); the AX tree and
 these OCR transcripts are the evidence.
@@ -76,11 +80,11 @@ text, never in caption-sized coloured text on its tint.
 - Pasteboard after Analysis → Copy Report: `public.html` 83,085 B,
   `public.rtf` 196,367 B, plain Markdown 58,910 B (HTML starts `<!doctype
   html>`; plain text contains the pipe tables and section header).
-- Swift tests: 29 pass, including `ReportDocumentParserTests` (11), export
-  tests (5, incl. PDF 612×792 geometry and `ImageRenderer` chart snapshot) and
-  the protected-folder classification test.
-- Python: full suite 619 passed / 2 skipped; the report-writer, reporting and
-  macOS-bridge files pass 28 targeted tests.
+- Swift tests: 32 pass, including `ReportDocumentParserTests` (11), export
+  tests (5, incl. PDF 612×792 geometry and `ImageRenderer` chart snapshot),
+  protected-folder classification and Research model decoding (3).
+- Python: full suite 635 passed / 2 skipped; research tests (16) plus the
+  report-writer, reporting and macOS-bridge tests pass.
 
 ## Known gaps at capture time
 
@@ -93,4 +97,24 @@ is not queried. VoiceOver, AX5, Increase Contrast, Reduce Transparency, a live
 run with the new writer agent/chart, Share-sheet destination handoff, the
 900×620 resize screenshot and the HTML/Markdown save panels were not exercised.
 The writer node was run live in isolation (above); a full multi-agent run with
-it was not. See `docs/port/UI_REVIEW.md`.
+it was not. The Equity Research bridge run is documented next; the UI Run
+button was not clicked (identical bridge command) and VoiceOver/AX5 were not
+run. See `docs/port/UI_REVIEW.md`.
+
+## Equity Research live verification (finance-00-workflow MVP)
+
+- `python -m securityanalysisagents.macos_bridge research-run` with
+  `{"ticker":"AAPL","analysis_date":"2026-12-30","horizon_years":5,
+  "llm_provider":"ollama","deep_think_llm":"qwen4:35b-a3b-nvfp4",
+  "backend_url":"http://localhost:11434/v1"}` took **65.16 s** and emitted
+  started → 5 stage events → complete; saved
+  `~/.securityanalysisagents/research/AAPL/research_2026-12-30.json`.
+- Result: **WATCH**, G1 `CONDITIONAL`, G2 `CONDITIONAL`, G3 `UNRESOLVED`,
+  G4 `NOT MET`; 31,248-char memo; 63 evidence rows; 7 data gaps;
+  base DCF 185.15 USD, conservative 152.64, price 343.40, implied growth 22.4%.
+- The installed app auto-loaded it; after scrolling the AX tree was 85,981
+  chars / 41 AXHeading / 568 AXStaticText. Screenshots
+  `research-aapl-{dark-top,light-top,light-gates,light-report}.png` + OCR.
+- Not verified: UI Run button click, Share destination, bank/REIT method path,
+  comparison/thesis update and primary-filing connectors (explicitly out of
+  scope for the MVP).

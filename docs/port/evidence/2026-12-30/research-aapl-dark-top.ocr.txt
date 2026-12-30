@@ -1,0 +1,46 @@
+y=0.964 x=0.202 Equity Research
+y=0.923 x=0.012 Workspace
+y=0.893 x=0.017 ~ Analyze
+y=0.889 x=0.312 Equity Research
+y=0.855 x=0.039 Research
+y=0.859 x=0.314 Evidence → compute → gate → challenge → decision memo. A separate long-horizon research verdict, not the
+y=0.841 x=0.312 trading signal.
+y=0.814 x=0.038 Providers
+y=0.775 x=0.029 - Run
+y=0.785 x=0.328 II New research review
+y=0.742 x=0.323 Ticker
+y=0.743 x=0.451 AAPL
+y=0.728 x=0.012 Python Engine
+y=0.695 x=0.010 •
+y=0.704 x=0.026 Engine ready
+y=0.687 x=0.022 SecurityAnalysisAgents
+y=0.696 x=0.324 Evidence cut-off
+y=0.696 x=0.419 30/12/2026śł
+y=0.649 x=0.324 Holding horizon
+y=0.649 x=0.424 5 years
+y=0.609 x=0.344 Ollama • Cloud
+y=0.607 x=0.818 Change
+y=0.586 x=0.324 Research model: deepseek-v4-pro:0813
+y=0.553 x=0.324 This MVP uses vendor statements (Grade C) and a quote (Grade B), not audited filings. Missing evidence stays visible; G3 cannot
+y=0.537 x=0.324 be MET without primary filings. It is research, not personalized advice or a price target.
+y=0.466 x=0.324 ( Opened the most recent saved equity research.
+y=0.386 x=0.327 Apple Inc.
+y=0.387 x=0.808 • WATCH
+y=0.361 x=0.328 AAPL • evidence cut-off 2026-12-30
+y=0.329 x=0.328 2026-12-29
+y=0.327 x=0.400 5 years
+y=0.328 x=0.456 USD
+y=0.309 x=0.327 Price date
+y=0.310 x=0.405 Horizon
+y=0.309 x=0.458 Currency
+y=0.276 x=0.328 Worth following, but price, a condition or a material unknown blocks a positive conclusion. Check the gates
+y=0.257 x=0.327 and data gaps.
+y=0.179 x=0.326 °- Quality gates - no averaging
+y=0.139 x=0.323 G1 • Understandability
+y=0.140 x=0.781 • CONDITIONAL
+y=0.110 x=0.327 The mechanism is simple at the consolidated level: a consumer-electronics franchise converting revenue to
+y=0.092 x=0.327 cash with unusually high margins and low capital intensity. Key drivers are observable in the statements:
+y=0.073 x=0.326 revenue trajectory (7.70% CAGR FY2023-FY2026, +15.06% in FY2026; S1, S17, S32, S47), margin structure
+y=0.061 x=0.327 110700
+y=0.060 x=0.699 (FAFINILA AG0. OEO QEAI
+y=0.026 x=0.913 Run Again

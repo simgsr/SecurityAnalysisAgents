@@ -5,6 +5,7 @@ import Security
 
 enum Destination: String, CaseIterable, Identifiable, Hashable {
     case analysis = "Analyze"
+    case research = "Research"
     case providers = "Providers"
     case run = "Run"
 
@@ -13,6 +14,7 @@ enum Destination: String, CaseIterable, Identifiable, Hashable {
     var icon: String {
         switch self {
         case .analysis: return "chart.line.uptrend.xyaxis"
+        case .research: return "building.columns"
         case .providers: return "key.horizontal"
         case .run: return "waveform.path.ecg"
         }

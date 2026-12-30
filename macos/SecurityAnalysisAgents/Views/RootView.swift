@@ -22,6 +22,8 @@ struct RootView: View {
             switch model.destination {
             case .analysis:
                 AnalysisView()
+            case .research:
+                ResearchView()
             case .providers:
                 ProvidersView()
             case .run:

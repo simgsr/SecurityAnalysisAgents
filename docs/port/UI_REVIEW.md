@@ -16,15 +16,16 @@ items below are remaining gaps and are marked **not verified**, not passed.
   (minimum 900×620); system appearance dark, light checked with the app-local
   `SAA_AppearanceOverride` review default (removed afterwards)
 - **Binary fingerprint:** `shasum -a 256 …/Contents/MacOS/SecurityAnalysisAgents`
-  starts `a095149086271364c9722352` (built 11:36 local; both paths match)
-- **Visible build (installed copy, 11:36):** the app launched from
-  `/Applications`, showed sidebar `Engine ready, SecurityAnalysisAgents`, and
-  Run → **Open Last Saved Report** loaded the new KSPI 2026-12-30 report:
-  **280,110-char AX tree, 189 `AXHeading`, 1,575 `AXStaticText`**, signal
-  `Underweight`, `Investment Committee Brief · 1,181 words · 6 min read` with
-  readable title/subtitle/paragraphs (screenshot
-  `installed-kspi-report.png`). The immediately prior `/Applications` copy was
-  the Dec 29 build (2.3 MB) and had no renderer — see finding 12.
+  starts `76335bc42527e4c4d371f4eb` (built 12:15 local; both paths match)
+- **Visible build (installed copy, 12:15):** the app launched from
+  `/Applications` with sidebar `Engine Ready, SecurityAnalysisAgents`. The new
+  **Research** destination auto-loaded the saved AAPL 2026-12-30 result
+  (**WATCH; G1/G2 CONDITIONAL, G3 UNRESOLVED, G4 NOT MET**) with the ticker
+  field synced to AAPL and the 31,248-char memo rendered below
+  (`research-aapl-*` screenshots). The earlier Run report build loaded the KSPI
+  brief: 280,110-char AX tree, 189 `AXHeading`, 1,575 `AXStaticText`
+  (`installed-kspi-report.png`) using the same block renderer. The Dec 29
+  `/Applications` copy was stale and had no renderer — finding 12.
 - **Evidence:** `docs/port/evidence/2026-12-29/` and
   `docs/port/evidence/2026-12-30/`
 
@@ -51,7 +52,20 @@ items below are remaining gaps and are marked **not verified**, not passed.
 | Permission prompt | A macOS “SecurityAnalysisAgents would like to access files in your Documents folder” prompt was present (the checkout lives inside Documents). With it unanswered the Python child sat blocked in `open()` and the app showed “Loading provider catalog…”. After 4 s the app now shows “Allow access to your Documents folder?” with `Open Files & Folders Settings` (`x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders`) and `Refresh` — screenshot `tcc-onboarding-hint.png`; both buttons in AX. The reviewer did not answer the OS prompt (the user had allowed it earlier); the deep link was not clicked |
 | Artifact identity | Release app built by `make macos-app`, codesign verified, Info.plist id 0.3.1 (1), minimum OS 14.0; visible Run state matched this build |
 | Installed copy | `/Applications/SecurityAnalysisAgents.app` replaced by `make macos-install` (11:36, hash `a0951490…`); launched, engine ready, KSPI report loaded as block document — `installed-kspi-report.png` / `.ocr.txt` |
-| Automated checks | Swift 29 tests pass (parser blocks, cache identity, chart decode/fallback, HTML/PDF export, 612×792 geometry, clipboard path, protected-folder classification); Python 619 passed / 2 skipped; 28 targeted writer/bridge/reporting tests pass |
+| Automated checks | Swift 32 tests pass (parser blocks, cache identity, chart decode/fallback, HTML/PDF export, 612×792 geometry, clipboard path, protected-folder classification, Research model decoding); Python 635 passed / 2 skipped; 28 targeted writer/bridge/reporting tests and 16 Research tests pass |
+
+## Equity Research workspace (finance-00-workflow MVP, 12:15 build)
+
+| Claim | Evidence |
+|---|---|
+| Destination and inputs | Sidebar **Research** opens the `Equity Research` window. Input card shows Ticker (shared `AppModel.ticker`), Evidence cut-off, Holding horizon (3/5/10 years), provider/model provenance (`Ollama · Cloud`, `Research model: deepseek-v4-pro:0813`) with a **Change** button, validation messages, and a pinned bottom bar. `research-aapl-light-top.png` / `.ocr.txt`. |
+| Saved-result reload | On entering Research the saved AAPL 2026-12-30 result auto-loaded; the ticker field synced to `AAPL` and the result card shows `Apple Inc.`, `WATCH`, `AAPL · evidence cut-off 2026-12-30`, price date `2026-12-29`, `5 years`, `USD`. Dark: `research-aapl-dark-top.png`. Light: `research-aapl-light-top.png`. |
+| Verdict and gates | Verdict badge is text + dot, not colour alone; explanation says `WATCH` means price/condition/material unknown blocks a positive conclusion. Gate cards show G1 `CONDITIONAL`, G2 `CONDITIONAL`, G3 `UNRESOLVED`, G4 `NOT MET` with evidence for, evidence against and falsifier in readable prose (`research-aapl-light-gates.png`). |
+| Valuation | Valuation card shows current `343.40 USD`, base `185.15`, conservative `152.64`, Bear/Base/Bull values; the current price implies 22.4% uniform FCFF growth for five years; says model-conditional range, not a price target. No target price is manufactured. |
+| Memo and block census | After scrolling, the AX tree is **85,981 chars / 41 `AXHeading` / 568 `AXStaticText`** (39 report headings + 2 sidebar chrome). Headings 1–9, evidence table cells (`ID`, `Evidence`, `Period`, `Value`, `Grade`, `Type`), gate table and metric table are separate nodes. `research-aapl-light-report.png` shows the evidence table at readable measure. The same `ReportMarkdownView`/`ReportDocumentStore` is used, so the old wall-of-text regression cannot return. |
+| Live pipeline | `research-run` AAPL 2026-12-30 with Ollama Local `qwen4:35b-a3b-nvfp4` took **65.16 s**: WATCH, G1/G2 `CONDITIONAL`, G3 `UNRESOLVED`, G4 `NOT MET`, 31,248-char memo, 63 evidence rows, 7 data gaps; saved at `~/.securityanalysisagents/research/AAPL/research_2026-12-30.json`. Python 635 passed/2 skipped, Swift 32 passed. |
+| Controls / accessibility | `Change` is a named button; provider summary is labelled text; bottom bar shows `Run Again` pinned. Gate and verdict statuses are text strings with coloured dots; contrast uses `Theme.readingSecondary`. VoiceOver walk, AX5 and Increase Contrast were not run. |
+| Not verified | The **Run Again / Run Equity Research** button was not clicked in the UI pass — the identical `research-run` bridge request was exercised for 65 s. Share-sheet destination, bank/REIT/ETF method path, comparison/thesis update and primary-filing connectors remain out of scope/not run. |
 
 ## Findings fixed in this pass
 

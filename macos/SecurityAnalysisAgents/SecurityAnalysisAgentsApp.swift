@@ -25,11 +25,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct SecurityAnalysisAgentsApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var model = AppModel()
+    @StateObject private var research = ResearchModel()
 
     var body: some Scene {
         WindowGroup("Security Analysis Agents") {
             RootView()
                 .environmentObject(model)
+                .environmentObject(research)
         }
         .defaultSize(width: 1180, height: 820)
         .windowResizability(.contentMinSize)
@@ -70,6 +72,18 @@ struct SecurityAnalysisAgentsApp: App {
                     .disabled(model.engineRoot == nil)
                 Divider()
                 Button("Reset Settings…") { model.requestResetSettings() }
+            }
+            CommandMenu("Equity Research") {
+                Button("Open Research Workspace") { model.destination = .research }
+                Divider()
+                Button("Copy Research Report") { research.copyReport() }
+                    .disabled(research.result == nil)
+                Menu("Export Research") {
+                    Button("PDF…") { Task { await research.export(.pdf) } }
+                    Button("HTML…") { Task { await research.export(.html) } }
+                    Button("Markdown…") { Task { await research.export(.markdown) } }
+                }
+                .disabled(research.result == nil || research.isExporting)
             }
         }
     }

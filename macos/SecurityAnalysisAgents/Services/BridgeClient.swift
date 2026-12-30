@@ -118,11 +118,12 @@ enum BridgeClient {
         requestData: Data,
         extraEnvironment: [String: String],
         onProcessStarted: @escaping (Process) -> Void,
-        onEvent: @escaping (BridgeEvent) -> Void
+        onEvent: @escaping (BridgeEvent) -> Void,
+        command: String = "run"
     ) async throws -> (status: Int32, stderr: String) {
         let (process, stdin, stdout, stderr) = try makeProcess(
             engineRoot: engineRoot,
-            arguments: ["run"],
+            arguments: [command],
             extraEnvironment: extraEnvironment
         )
         do {

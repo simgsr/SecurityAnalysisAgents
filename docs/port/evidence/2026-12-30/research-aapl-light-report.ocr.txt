@@ -1,0 +1,91 @@
+y=0.967 x=0.015 •00
+y=0.964 x=0.202 Equity Research
+y=0.923 x=0.012 Workspace
+y=0.932 x=0.350 rrzuzo) witn stock-pased compensaton contained near ~z.9% or revenue (sov), so шnat per-
+y=0.910 x=0.350 share FCF compounds roughly with company FCF given a slowly shrinking share count
+y=0.890 x=0.014 ~ Analyze
+y=0.888 x=0.350 (diluted_share_count_cagr -2.23% FY2023-FY2026).
+y=0.855 x=0.036 Research
+y=0.835 x=0.334 2. Evidence and data quality
+y=0.815 x=0.019 ~O Providers
+y=0.801 x=0.336 Statements and the quote are vendor data from Yahoo Finance via yfinance. Statements are Grade C
+y=0.774 x=0.017 1 Run
+y=0.778 x=0.336 (secondary, not audited); the quote is Grade B. No Grade A filing locator was retrieved. The
+y=0.754 x=0.336 evidence register below is the S# record.
+y=0.727 x=0.012 Python Engine
+y=0.710 x=0.340 ID
+y=0.712 x=0.381 Evidence
+y=0.712 x=0.635 Period
+y=0.712 x=0.724 Value
+y=0.695 x=0.010 • Secur VanalysisAgents
+y=0.676 x=0.343 S1
+y=0.677 x=0.381 Revenue for FY2023-09-30
+y=0.677 x=0.635 FY2023-09-30
+y=0.675 x=0.724 383,285,000,000 USD
+y=0.640 x=0.343 S2
+y=0.641 x=0.381 Gross profit for FY2023-09-30
+y=0.641 x=0.635 FY2023-09-30
+y=0.639 x=0.722 169,148,000,000 USD
+y=0.605 x=0.343 S3
+y=0.606 x=0.382 Operating income for FY2023-09-30
+y=0.607 x=0.635 FY2023-09-30
+y=0.605 x=0.725 114,301,000,000 USD
+y=0.569 x=0.343 S4
+y=0.571 x=0.381 Net income for FY2023-09-30
+y=0.571 x=0.635 FY2023-09-30
+y=0.568 x=0.724 96,995,000,000 USD
+y=0.535 x=0.343 S5
+y=0.535 x=0.381 Interest expense for FY2023-09-30
+y=0.537 x=0.635 FY2023-09-30
+y=0.534 x=0.725 3,933,000,000 USD
+y=0.499 x=0.379 Tax expense for FY2023-09-30
+y=0.499 x=0.634 FY2023-09-30
+y=0.498 x=0.722 16,741,000,000 USD
+y=0.465 x=0.381 Pretax income for FY2023-09-30
+y=0.465 x=0.635 FY2023-09-30
+y=0.462 x=0.722 113,736,000,000 USD
+y=0.429 x=0.343 S8
+y=0.430 x=0.381 Total assets for FY2023-09-30
+y=0.429 x=0.634 FY2023-09-30
+y=0.428 x=0.724 352,583,000,000 USD
+y=0.393 x=0.381 Stockholders' equity for FY2023-09-30
+y=0.393 x=0.634 FY2023-09-30
+y=0.391 x=0.724 62,146,000,000 USD
+y=0.359 x=0.343 S10
+y=0.359 x=0.381 Total debt for FY2023-09-30
+y=0.358 x=0.634 FY2023-09-30
+y=0.357 x=0.722 111,088,000,000 USD
+y=0.324 x=0.343 S11
+y=0.333 x=0.381 Cash and short-term investments for
+y=0.315 x=0.381 FY2023-09-30
+y=0.322 x=0.634 FY2023-09-30
+y=0.321 x=0.724 61,555,000,000 USD
+y=0.288 x=0.343 S12
+y=0.287 x=0.381 Shares outstanding for FY2023-09-30
+y=0.288 x=0.635 FY2023-09-30
+y=0.286 x=0.722 15,550,061,000 shares
+y=0.251 x=0.343 S13
+y=0.252 x=0.381 Operating cash flow for FY2023-09-30
+y=0.251 x=0.634 FY2023-09-30
+y=0.250 x=0.722 110,543,000,000 USD
+y=0.217 x=0.343 S14
+y=0.216 x=0.381 Capital expenditure for FY2023-09-30
+y=0.218 x=0.635 FY2023-09-30
+y=0.214 x=0.722 10,959,000,000 USD
+y=0.180 x=0.343 S15
+y=0.181 x=0.381 Stock-based compensation for FY2023-09-30
+y=0.181 x=0.634 FY2023-09-30
+y=0.179 x=0.722 10,833,000,000 USD
+y=0.146 x=0.343 S16
+y=0.145 x=0.381 Depreciation and amortization for FY2023-09-30
+y=0.147 x=0.635 FY2023-09-30
+y=0.144 x=0.722 11,519,000,000 USD
+y=0.111 x=0.343 S17
+y=0.112 x=0.381 Revenue for FY2024-09-30
+y=0.112 x=0.635 FY2024-09-30
+y=0.109 x=0.724 391,035,000,000 USD
+y=0.075 x=0.343 S18
+y=0.076 x=0.381 Gross profit for FY2024-09-30
+y=0.076 x=0.635 FY2024-09-30
+y=0.073 x=0.722 180,683,000,000 USD
+y=0.026 x=0.916 Run Again

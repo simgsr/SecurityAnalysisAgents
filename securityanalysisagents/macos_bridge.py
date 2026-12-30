@@ -687,6 +687,156 @@ def _latest_report() -> int:
     return 0
 
 
+def _research_root() -> Path:
+    """Return the sibling research directory of the configured results dir."""
+    from securityanalysisagents.default_config import DEFAULT_CONFIG
+
+    results = Path(DEFAULT_CONFIG["results_dir"]).expanduser()
+    return results.parent / "research"
+
+
+def _save_research_result(result: dict[str, Any]) -> Path:
+    directory = _research_root() / safe_ticker_component(str(result["ticker"]))
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"research_{result['as_of']}.json"
+    path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    return path
+
+
+def _build_research_llm(request: dict[str, Any]):
+    """Build one deep-think LLM for the structured research assessment call."""
+    from securityanalysisagents.llm_clients import create_llm_client
+
+    provider = str(request.get("llm_provider") or "ollama").strip().lower()
+    model = str(request.get("deep_think_llm") or request.get("model") or "").strip()
+    backend_url = request.get("backend_url") or None
+    if isinstance(backend_url, str):
+        backend_url = backend_url.strip() or None
+    if not model:
+        raise ValueError("deep_think_llm is required for Equity Research.")
+    providers = {item["id"] for item in provider_catalog()["providers"]}
+    if provider not in providers:
+        raise ValueError(f"Unsupported LLM provider: {provider}")
+
+    kwargs: dict[str, Any] = {}
+    if provider == "google" and request.get("google_thinking_level"):
+        kwargs["thinking_level"] = request["google_thinking_level"]
+    if provider == "openai" and request.get("openai_reasoning_effort"):
+        kwargs["reasoning_effort"] = request["openai_reasoning_effort"]
+    if provider == "anthropic" and request.get("anthropic_effort"):
+        kwargs["effort"] = request["anthropic_effort"]
+
+    client = create_llm_client(
+        provider=provider,
+        model=model,
+        base_url=backend_url,
+        **kwargs,
+    )
+    return client.get_llm()
+
+
+def _research_request(request: dict[str, Any]) -> int:
+    """Stream one finance-00-workflow single-company research run as NDJSON."""
+    from securityanalysisagents.research import run_research
+
+    ticker = str(request.get("ticker") or "").strip().upper()
+    analysis_date = str(request.get("analysis_date") or "").strip()
+    try:
+        horizon_years = int(request.get("horizon_years") or 5)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("horizon_years must be an integer.") from exc
+    if not ticker:
+        raise ValueError("ticker is required for Equity Research.")
+    if not analysis_date:
+        raise ValueError("analysis_date is required (YYYY-MM-DD).")
+    if not 3 <= horizon_years <= 10:
+        raise ValueError("horizon_years must be between 3 and 10.")
+
+    provider = str(request.get("llm_provider") or "ollama").strip().lower()
+    _emit(
+        {
+            "type": "started",
+            "schemaVersion": SCHEMA_VERSION,
+            "ticker": ticker,
+            "analysisDate": analysis_date,
+            "horizonYears": horizon_years,
+            "provider": provider,
+            "deepModel": str(request.get("deep_think_llm") or request.get("model") or ""),
+        }
+    )
+    started = time.monotonic()
+    try:
+        llm = _build_research_llm(request)
+
+        def stage(name: str, detail: str = "") -> None:
+            _emit(
+                {
+                    "type": "stage",
+                    "stage": name,
+                    "detail": detail,
+                    "elapsed": round(time.monotonic() - started, 2),
+                }
+            )
+
+        result = run_research(
+            ticker,
+            analysis_date,
+            horizon_years,
+            llm,
+            emit=stage,
+        )
+        result["elapsed"] = round(time.monotonic() - started, 2)
+        result["generated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+        path = _save_research_result(result)
+        _emit(
+            {
+                "type": "complete",
+                "research": _json_safe(result),
+                "path": str(path),
+            }
+        )
+        return 0
+    except BaseException as exc:
+        print(_redact(traceback.format_exc()), file=sys.stderr, flush=True)
+        _emit({"type": "error", "message": _redact(str(exc)) or exc.__class__.__name__})
+        return 1
+
+
+def _latest_research() -> int:
+    root = _research_root()
+    try:
+        candidates = list(root.glob("*/research_*.json"))
+    except OSError as exc:
+        _emit({"schemaVersion": SCHEMA_VERSION, "ok": False, "message": _redact(str(exc))})
+        return 0
+    if not candidates:
+        _emit(
+            {
+                "schemaVersion": SCHEMA_VERSION,
+                "ok": False,
+                "message": "No saved equity research was found yet. Run an Equity Research review first.",
+            }
+        )
+        return 0
+    try:
+        path = max(candidates, key=lambda candidate: candidate.stat().st_mtime)
+        result = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(result, dict):
+            raise ValueError("The saved research is not a JSON object.")
+    except Exception as exc:  # noqa: BLE001
+        _emit({"schemaVersion": SCHEMA_VERSION, "ok": False, "message": _redact(str(exc))})
+        return 0
+    _emit(
+        {
+            "schemaVersion": SCHEMA_VERSION,
+            "ok": True,
+            "research": _json_safe(result),
+            "path": str(path),
+        }
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=[
@@ -700,6 +850,8 @@ def main(argv: list[str] | None = None) -> int:
         "openrouter-models",
         "ollama-cloud-models",
         "latest-report",
+        "research-run",
+        "latest-research",
     ])
     parser.add_argument("--base-url", default="")
     parser.add_argument("--model", default="")
@@ -740,6 +892,18 @@ def main(argv: list[str] | None = None) -> int:
         return _ollama_cloud_models_command()
     if args.command == "latest-report":
         return _latest_report()
+    if args.command == "research-run":
+        try:
+            request = json.load(sys.stdin)
+            if not isinstance(request, dict):
+                raise ValueError("Request JSON must be an object.")
+            return _research_request(request)
+        except BaseException as exc:
+            print(_redact(traceback.format_exc()), file=sys.stderr, flush=True)
+            _emit({"type": "error", "message": _redact(str(exc)) or exc.__class__.__name__})
+            return 1
+    if args.command == "latest-research":
+        return _latest_research()
     return 2
 
 

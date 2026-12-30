@@ -38,6 +38,16 @@ Breaking changes within the 0.x line are called out explicitly.
 - **Reopen the last saved report.** `macos_bridge latest-report` returns the
   most recent completed state log, and Run → **Open Last Saved Report** brings
   it back after a relaunch (12 original agent reports, or 13 with the memo).
+- **Equity Research workspace (finance-00-workflow MVP).** A separate
+  **Research** destination asks for a ticker, evidence cut-off and holding
+  horizon and runs an evidence-first, long-horizon review: S#-indexed vendor
+  evidence (Grade C statements, Grade B quote), deterministic
+  `finance_calc.py` metrics and FCFF/reverse DCF, G1–G4 gates with a
+  `CANDIDATE | WATCH | PASS | NO THESIS` verdict, strongest countercase,
+  pre-mortem, four lenses and data gaps. The full memo uses the block report
+  reader and export/share menu; `latest-research` reopens the latest saved
+  result. Vendor-only data caps G3, so `CANDIDATE` cannot be emitted without
+  primary filings. The trading `Buy…Sell` signal is untouched.
 
 ### Changed
 

@@ -81,6 +81,9 @@ struct BridgeEvent: Decodable, Equatable {
     let researchDepth: Int?
     let checkpoint: Bool?
     let outputLanguage: String?
+    let stage: String?
+    let detail: String?
+    let research: ResearchResult?
 }
 
 struct ModelsResponse: Decodable {

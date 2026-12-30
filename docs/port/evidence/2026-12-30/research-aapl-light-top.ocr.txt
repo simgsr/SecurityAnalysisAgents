@@ -1,0 +1,46 @@
+y=0.967 x=0.015 •00
+y=0.964 x=0.202 Equity Research
+y=0.923 x=0.012 Workspace
+y=0.891 x=0.017 ~ Analyze
+y=0.888 x=0.314 Equity Research
+y=0.855 x=0.035 Research
+y=0.860 x=0.314 Evidence → compute → gate → challenge → decision memo. A separate long-horizon research verdict, not the
+y=0.841 x=0.312 trading signal.
+y=0.814 x=0.017 ~O Providers
+y=0.774 x=0.017 y Run
+y=0.785 x=0.327 III New research review
+y=0.741 x=0.323 Ticker
+y=0.743 x=0.451 AAPL
+y=0.727 x=0.012 Python Engine
+y=0.704 x=0.023 Engine ready
+y=0.688 x=0.012 • SecurityAnalysisAgents
+y=0.697 x=0.324 Evidence cut-off |30/12/2026
+y=0.649 x=0.324 Holding horizon
+y=0.649 x=0.424 5 years
+y=0.609 x=0.328 • Ollama • Cloud
+y=0.606 x=0.818 Change
+y=0.586 x=0.324 Research model: deepseek-v4-pro:0813
+y=0.552 x=0.324 This MVP uses vendor statements (Grade C) and a quote (Grade B), not audited filings. Missing evidence stays visible; G3 cannot
+y=0.537 x=0.324 be MET without primary filings. It is research, not personalized advice or a price target.
+y=0.465 x=0.326 1 Opened the most recent saved equity research.
+y=0.385 x=0.327 Apple Inc.
+y=0.388 x=0.808 • WATCH
+y=0.361 x=0.324 AAPL • evidence cut-off 2026-12-30
+y=0.327 x=0.328 2026-12-29 5 years
+y=0.328 x=0.449 USD
+y=0.309 x=0.326 Price date
+y=0.309 x=0.405 Horizon
+y=0.309 x=0.456 Currency
+y=0.275 x=0.327 Worth following, but price, a condition or a material unknown blocks a positive conclusion. Check the gates
+y=0.257 x=0.325 and data gaps.
+y=0.178 x=0.326 °- Quality gates - no averaging
+y=0.141 x=0.324 G1 • Understandability
+y=0.139 x=0.781 • CONDITIONAL
+y=0.110 x=0.324 The mechanism is simple at the consolidated level: a consumer-electronics franchise converting revenue to
+y=0.091 x=0.324 cash with unusually high margins and low capital intensity. Key drivers are observable in the statements:
+y=0.074 x=0.324 revenue trajectory (7.70% CAGR FY2023-FY2026, +15.06% in FY2026; S1, S17, S32, S47), margin structure
+y=0.061 x=0.326 1107001
+y=0.060 x=0.488 :. W0000.040
+y=0.060 x=0.599 ....
+y=0.060 x=0.653 --...--:-- /FaFRU102.0F0 0F01
+y=0.026 x=0.911 Run Again
