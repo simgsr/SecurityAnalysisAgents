@@ -16,6 +16,7 @@ from securityanalysisagents.agents import (
     create_neutral_debator,
     create_news_analyst,
     create_portfolio_manager,
+    create_report_writer,
     create_research_manager,
     create_sentiment_analyst,
     create_trader,
@@ -90,6 +91,7 @@ class GraphSetup:
         neutral_analyst = create_neutral_debator(self.quick_thinking_llm)
         conservative_analyst = create_conservative_debator(self.quick_thinking_llm)
         portfolio_manager_node = create_portfolio_manager(self.deep_thinking_llm)
+        report_writer_node = create_report_writer(self.deep_thinking_llm)
 
         # Create workflow
         workflow = StateGraph(AgentState)
@@ -109,6 +111,7 @@ class GraphSetup:
         workflow.add_node("Neutral Analyst", neutral_analyst)
         workflow.add_node("Conservative Analyst", conservative_analyst)
         workflow.add_node("Portfolio Manager", portfolio_manager_node)
+        workflow.add_node("Financial Report Writer", report_writer_node)
 
         # Define edges
         # Start with the first analyst
@@ -151,6 +154,10 @@ class GraphSetup:
                 RISK_ANALYSIS_PATH_MAP,
             )
 
-        workflow.add_edge("Portfolio Manager", END)
+        # The Report Writer is the final editor: it condenses the whole
+        # research package into one readable memo without changing the
+        # authoritative portfolio decision.
+        workflow.add_edge("Portfolio Manager", "Financial Report Writer")
+        workflow.add_edge("Financial Report Writer", END)
 
         return workflow

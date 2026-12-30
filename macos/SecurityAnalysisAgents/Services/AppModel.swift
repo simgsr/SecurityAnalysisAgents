@@ -70,6 +70,7 @@ final class AppModel: ObservableObject {
     @Published var engineError: String?
     @Published var catalogError: String?
     @Published var isBootstrapping = true
+    @Published var engineSlowHint = false
     @Published var enginePath: String = "" {
         didSet { persist() }
     }
@@ -150,8 +151,11 @@ final class AppModel: ObservableObject {
     @Published var runDecision: String?
     @Published var runDirectory: String?
     @Published var runFinishedAt: Date?
+    @Published var runLoadedFromDisk = false
+    @Published var isLoadingSavedReport = false
     @Published var saveFeedback: String?
     @Published var isSavingReport = false
+    @Published var isExporting = false
 
     // MARK: Announcements
 
@@ -161,6 +165,7 @@ final class AppModel: ObservableObject {
 
     private var runProcess: Process?
     private var runTask: Task<Void, Never>?
+    private var sharePicker: NSSharingServicePicker?
     private var hasBootstrapped = false
     private var suppressPersist = false
 
@@ -250,7 +255,17 @@ final class AppModel: ObservableObject {
 
     func refreshEngineAndCatalog() async {
         isBootstrapping = true
-        defer { isBootstrapping = false }
+        engineSlowHint = false
+        let slowHint = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            guard !Task.isCancelled else { return }
+            self?.engineSlowHint = true
+        }
+        defer {
+            slowHint.cancel()
+            engineSlowHint = false
+            isBootstrapping = false
+        }
         engineError = nil
         catalogError = nil
         engineRoot = EngineLocator.locate(savedPath: enginePath.isEmpty ? nil : enginePath)
@@ -640,22 +655,30 @@ final class AppModel: ObservableObject {
         case "message":
             if let content = event.content, !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 runMessages.append(RunMessage(role: event.role ?? "message", content: content))
+                if runMessages.count > 240 {
+                    runMessages.removeFirst(runMessages.count - 240)
+                }
             }
         case "tool_call":
             runToolCalls.append(
                 RunToolCall(name: event.name ?? "tool", args: event.args?.prettyText ?? "")
             )
+            if runToolCalls.count > 240 {
+                runToolCalls.removeFirst(runToolCalls.count - 240)
+            }
         case "report":
             if let section = event.section, let content = event.content {
-                runReports[section] = content
+                if runReports[section] != content {
+                    runReports[section] = content
+                }
                 if !runSections.contains(section) {
                     runSections.append(section)
                 }
             }
         case "progress":
-            if let stats = event.stats { runStats = stats }
-            if let elapsed = event.elapsed { runElapsed = elapsed }
-            if let sections = event.sections { runSections = sections }
+            if let stats = event.stats, stats != runStats { runStats = stats }
+            if let elapsed = event.elapsed, elapsed != runElapsed { runElapsed = elapsed }
+            if let sections = event.sections, sections != runSections { runSections = sections }
         case "complete":
             runFinalState = event.finalState
             runDecision = event.decision
@@ -715,10 +738,146 @@ final class AppModel: ObservableObject {
         runDecision = nil
         runDirectory = nil
         runFinishedAt = nil
+        runLoadedFromDisk = false
         saveFeedback = nil
     }
 
     var isRunning: Bool { runPhase.isActive }
+
+    /// Bring the most recent state log back into the Run screen. The engine
+    /// writes every completed run to disk; a relaunch should not make a
+    /// finished report unreachable.
+    func loadLatestReport() async {
+        guard let root = engineRoot, EngineLocator.pythonURL(in: root) != nil else {
+            saveFeedback = "The Python engine is not ready."
+            return
+        }
+        isLoadingSavedReport = true
+        defer { isLoadingSavedReport = false }
+        do {
+            let data = try await BridgeClient.runCommand(
+                engineRoot: root,
+                command: "latest-report"
+            )
+            let response = try JSONDecoder().decode(LatestReportResponse.self, from: data)
+            guard response.ok, let final = response.finalState else {
+                saveFeedback = response.message ?? "No saved report was found yet."
+                return
+            }
+            resetRunState()
+            runFinalState = final
+            runTicker = response.ticker ?? final.companyOfInterest ?? "Report"
+            runDate = response.analysisDate ?? final.tradeDate ?? ""
+            runDecision = response.decision
+            runDirectory = response.runDirectory
+            runPhase = .completed
+            runLoadedFromDisk = true
+            for (section, content) in final.reportValues {
+                runReports[section.rawValue] = content
+                if !runSections.contains(section.rawValue) {
+                    runSections.append(section.rawValue)
+                }
+            }
+            destination = .run
+            saveFeedback = "Opened the most recent saved report from disk."
+        } catch {
+            saveFeedback = "Could not open the saved report: \(error.localizedDescription)"
+        }
+    }
+
+    // MARK: Export, copy, share
+
+    var hasExportableReport: Bool {
+        runFinalState != nil || !runReports.isEmpty
+    }
+
+    func currentExportDocument() -> ReportExportDocument? {
+        let sections = ReportSection.allCases.compactMap { section -> ReportExportSection? in
+            guard let content = runReports[section.rawValue],
+                  !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+            return ReportExportSection(id: section.rawValue, title: section.title, markdown: content)
+        }
+        guard !sections.isEmpty else { return nil }
+        return ReportExportDocument(
+            ticker: runTicker.isEmpty ? "Report" : runTicker,
+            analysisDate: runDate,
+            provider: runProviderName,
+            signal: runDecision,
+            generatedAt: runFinishedAt ?? Date(),
+            sections: sections
+        )
+    }
+
+    func exportReport(_ format: ReportExportFormat) async {
+        guard !isExporting, let document = currentExportDocument() else {
+            saveFeedback = "There is no completed report to export yet."
+            return
+        }
+        isExporting = true
+        defer { isExporting = false }
+        saveFeedback = "Preparing \(format.fileExtension.uppercased()) export…"
+        do {
+            if let url = try await ReportExporter.export(document: document, format: format) {
+                saveFeedback = "Exported \(format.fileExtension.uppercased()) to \(url.path)"
+            } else {
+                saveFeedback = nil
+            }
+        } catch {
+            saveFeedback = "Export failed: \(error.localizedDescription)"
+        }
+    }
+
+    func copyReport() {
+        guard let document = currentExportDocument() else {
+            saveFeedback = "There is no completed report to copy yet."
+            return
+        }
+        do {
+            try ReportExporter.copy(document: document)
+            saveFeedback = "Copied the report as rich text (headings, tables and emphasis) with a Markdown fallback."
+        } catch {
+            saveFeedback = "Copy failed: \(error.localizedDescription)"
+        }
+    }
+
+    func copyReportMarkdown() {
+        guard let document = currentExportDocument() else {
+            saveFeedback = "There is no completed report to copy yet."
+            return
+        }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(document.combinedMarkdown, forType: .string)
+        saveFeedback = "Copied the full report as Markdown."
+    }
+
+    func shareReport() async {
+        guard !isExporting, let document = currentExportDocument() else {
+            saveFeedback = "There is no completed report to share yet."
+            return
+        }
+        isExporting = true
+        defer { isExporting = false }
+        saveFeedback = "Preparing the report to share…"
+        do {
+            let url = try await ReportExporter.sharePDFURL(for: document)
+            guard let view = NSApp.keyWindow?.contentView ?? NSApp.windows.first(where: { $0.isVisible })?.contentView else {
+                saveFeedback = ReportExportError.noWindow.localizedDescription
+                return
+            }
+            let picker = NSSharingServicePicker(items: [url])
+            sharePicker = picker
+            let anchor = NSRect(
+                x: view.bounds.midX,
+                y: view.bounds.maxY - 48,
+                width: 1,
+                height: 1
+            )
+            picker.show(relativeTo: anchor, of: view, preferredEdge: .minY)
+            saveFeedback = "Share sheet opened for \(url.lastPathComponent)."
+        } catch {
+            saveFeedback = "Share failed: \(error.localizedDescription)"
+        }
+    }
 
     // MARK: Save report
 

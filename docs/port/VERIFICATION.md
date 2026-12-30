@@ -6,7 +6,7 @@
 - **macOS:** macOS 27.3.1, arm64 host; minimum target macOS 14.0; planned windows: 900×620 minimum / 1180×820 default.
 - **iOS/iPadOS:** not targeted — macOS-only request (2026-12-29).
 - **Evidence root:** `docs/port/evidence/2026-12-29/` (PNG screenshots + OCR text)
-- **UI verdict:** `appdev-02-ui-review` — interim rendered/AX/OCR review only; visual contrast/AX5 pass **NOT RUN** (model has no image input), detailed in `docs/port/UI_REVIEW.md`.
+- **UI verdict:** `appdev-02-ui-review` — **PASS WITH FIXES** rendered AX/OCR review with light/dark contrast tokens (V-048); VoiceOver/AX5/Increase Contrast are **NOT RUN**, detailed in `docs/port/UI_REVIEW.md`.
 
 ## Matrix
 
@@ -58,6 +58,9 @@
 | V-044 | F-032/F-036 | macOS 14+ | Clean checkout with no `.venv`; launch app; verify guidance; then `make install` and retry | No crash/traceback; clear missing-engine guidance; after install app finds engine and starts; `make verify` and Python suite remain green | — | NOT VERIFIED | implementer |
 | V-045 | F-036 | macOS 14+ | Bundle audit: Info.plist bundle id/version, icon, entitlements, code signature, stale copies | Bundle identity `com.simgsr.SecurityAnalysisAgents`, macOS 14 minimum, icon present, ad-hoc valid signature, no duplicate stale app copies remain | — | NOT VERIFIED | implementer |
 | V-046 | F-037 | macOS 14+ | Live bridge calls `local-models` / `ollama-cloud-models`; inspect both provider menus in the installed app | Local list = every installed non-cloud, tool-capable chat model (no embedding/cloud entries); Cloud list = every completion+tool-capable public catalog model | PASS — bridge returned 8 local models (`bge-m3` embedding and 3 cloud proxies excluded) and 28 Cloud models (`clef` decision-only models excluded); installed app menus showed 8 and 28 entries | PASS | implementer |
+| V-047 | F-023/F-038 | macOS 14+ | Automated report coverage: `FinalState.reportValues` for all 12 agent papers plus `final_report`; bridge `report` events for nested debate histories; `_log_state` writes canonical and legacy Trader keys; report-tree files for all groups; saved-log `latest-report` exposes all 12 | Each original agent appears once (no judge-decision duplicate); live progress emits nested histories; Trader survives reload and report-tree save; memo prompt carries all 12 source reports | PASS — `pytest tests/test_report_writer.py tests/test_reporting.py tests/test_macos_bridge.py` 28 passed; full Python 619 passed/2 skipped; `make macos-test` 29 passed; `latest-report` returned 12 original reports from the saved 2802.HK log; Swift ordering/round-trip and fallback tests passed | PASS | implementer |
+| V-048 | F-023/F-039 | macOS 14+ | Open the saved 2802.HK run in the Release app; census `AXHeading`/`AXStaticText`; screenshot light and dark; export PDF, HTML, Markdown; Copy; jump by Sections menu; contrast tokens in both appearances | Report renders as a document (headings, paragraphs, lists, GFM tables, quotes, code, charts); light/dark text ≥ 4.5:1; PDF has Letter/A4 pages and all content; Copy is HTML+RTF+Markdown; reload survives relaunch | PASS (rendered) — 142,065-char tree, 82 AXHeading + 583 AXStaticText vs one static text per section before; `report-light-top.png` + `report-dark-top.png`; reading-secondary 8.52:1 light / 5.89:1 dark (old secondary 3.95:1); in-app PDF 46 pages × 612×792 pt, 88,862 chars; pasteboard HTML 83,085 B + RTF 196,367 B + Markdown 58,910 B; Sections jump reached Neutral Risk Analyst. VoiceOver/AX5/Increase Contrast, live writer+chart, Share destination, 900×620 resize and HTML/Markdown save panels NOT RUN | PASS | implementer |
+| V-049 | F-032/F-039 | macOS 14+ | Rebuild Release; launch with the unanswered Documents TCC prompt; wait 4 s; inspect the onboarding hint (AX + screenshot); run the Report Writer node live on the saved 2802.HK state with local Ollama qwen4; parse/HTML the memo; render the chart through ImageRenderer; full Swift/Python tests | Hint names the Documents folder, offers Open Files & Folders Settings + Refresh and no longer looks like a hang; writer emits a titled memo with sections/table/valid chart; chart renders; tests stay green | PASS (rendered + live node) — `tcc-onboarding-hint.png` OCR shows “Allow access to your Documents folder?” with both buttons in AX; live writer 53.2 s → 9,990 chars, 25 blocks (8 H2, 2 H3, 1 table, 1 chart), valid bar JSON → HTML `<svg>`; `report-chart-rendered.png` (1240×640) OCR shows title/labels/source; Swift 29 passed (new protected-folder + chart image tests), Python 619 passed/2 skipped. Deep link not clicked, grant state not queried, full multi-agent run not re-run, VoiceOver not run | PASS | implementer |
 
 ## Required coverage per user-facing feature
 
@@ -80,16 +83,70 @@
 | D-003 | V-008 | Base URL field was an AXUnknown with no value | Wrapper HStack combined children into one accessibility element | Removed combining; label the TextField directly and hide duplicate visual label from AX | AX now exposes an editable `AXTextField` value/description “Base URL” | FIXED |
 | D-004 | V-010 | `Get API Key` key row is present, but actual browser handoff was not clicked | Would open the default browser during the review | Left as a user-facing action; URL mapping asserted in tests | Remaining NOT VERIFIED for live browser handoff | OPEN (not a defect) |
 | D-005 | V-020 | Primary Run action appeared in both toolbar and bottom bar; minimum-width provider pane could crowd | Initial layout pass duplicated the action and used 230+480 min widths inside 680pt detail | Single bottom-bar Run action; provider list/detail min widths reduced to 190/360 | AX showed one Run Analysis control; Release build succeeded | FIXED |
+| D-006 | V-013/V-038 | PDD run under `Ollama · Cloud` failed immediately with `Error code: 401 - ... Unauthorized` | Ollama Cloud rejected the saved `OLLAMA_API_KEY`; an invalid test key receives the identical 401 from `/v1/chat/completions` (not PDD- or engine-specific) | Bridge now leads with an actionable “rejected the saved API key” message naming the key and key page; kept provider detail | Unit test; live bridge check with a dummy key showed the actionable message and no key value | FIXED (message); valid cloud key still required |
+| D-007 | V-023 | `Open Run Folder` pointed at `logs/PDD/2026-12-30`, which does not exist after a run | Bridge `runDirectory` event did not match the folder written by `_log_state` (`logs/PDD/SecurityAnalysisAgentsStrategy_logs`) | Report the actual log folder in the completion event, using the safe ticker component | Unit test asserts path; the reported folder now exists and contains `full_states_log_2026-12-30.json` | FIXED |
+| D-008 | V-023/V-047 | Native report viewer/export showed only top-level reports; Bull/Bear and the three risk analysts were absent, and the Trader paper was missing from state-based report-tree saves/reloads | Swift `ReportSection` only modelled top-level fields; bridge `REPORT_FIELDS` skipped nested debate histories; `_log_state` wrote only `trader_investment_decision` while `reporting.py` read `trader_investment_plan` | Added five debate report sections, flattened nested reports into bridge events, fed all 12 to the Report Writer, and wrote/read both Trader keys | Targeted Python 28 passed; full Python 619 passed/2 skipped; Swift 29 passed; saved 2802.HK log returns all 12 original agent reports through `latest-report` | FIXED; rendered 12-section reload exercised in V-048 |
+| D-009 | V-048 | The report was hard to read — headings, paragraphs, tables and lists collapsed into one run of text | `MarkdownText` used one `Text(AttributedString(markdown:))` (inline only); the 2802.HK AX tree had a single `AXStaticText` per report section | Added block parser + renderer (`ReportDocument.swift`, `ReportMarkdownView.swift`): headings with AX header trait, paragraphs, nested lists, GFM tables (alignment, wrapping, horizontal scroll), quotes, code, dividers, Swift Charts; 700 pt reading column; parsed-document cache and `LazyVStack` | 82 `AXHeading` / 583 `AXStaticText`, screenshots light + dark, OCR lines ≈ 90 chars; Swift parser/render tests pass | FIXED |
+| D-010 | V-048 | “Export PDF” produced a giant canvas: 2 pages, 794 × 14,400 pt and 794 × 10,088 pt for 2802.HK | `WKWebView.createPDF` with no rect captures the whole scroll document as huge page(s); an attempted `NSPrintOperation` path spun past 8 GB and hung | Ask the DOM for top-level block boxes; capture block-boundary slices with `WKPDFConfiguration.rect`; place them on 612×792 pt pages with CoreGraphics (vector text preserved) | In-app Export PDF: 46 Letter pages, 88,862 extractable characters, first/middle/last pages carry headings/tables | FIXED |
+| D-011 | V-048 | A 139,414-byte `latest-report` command never returned; app sat on “Loading provider catalog…” | `BridgeClient.runCommand` read stderr to EOF before stdout; the child blocked writing the full stdout pipe; 139 KB payload filled it | Drain stdout and stderr concurrently in detached tasks; add `latest-report` to reopen a saved run; spinner/“Opening…” and disabled repeat clicks | Saved 2802.HK run reloads after relaunch; Python 28 targeted tests pass; rendered tree from the loaded run above | FIXED |
+| D-012 | V-048 | Old `secondaryLabelColor` captions were 3.95:1 on white (below 4.5:1) | Raw RGB measurement ignored alpha; once alpha was preserved, light secondary text failed AA; green/orange captions on 12% tint were ~2.2:1 | Added dynamic `Theme.readingSecondary` (light labelColor@70% = 8.52:1; dark secondaryLabelColor = 5.89:1), replaced at 44 sites, removed `.tertiary` text; `StatusBadge` uses primary text + coloured dot; warning and “Ready” text primary + tinted icon | Resolved in aqua/darkAqua with alpha; screenshots light and dark | FIXED |
+| D-013 | V-048 | There was no dedicated financial report writer; the raw analyst papers were the final deliverable | Analyst/researcher prompts produce working papers, not a reader-facing memo | Added the Financial Report Writer agent after Portfolio Manager (titled memo, subtitle, executive summary, takeaways, investment case, metrics table, risks/data gaps, what changes the view, action plan, source notes, one validated chart); deterministic fallback preserves the PM decision | `tests/test_report_writer.py` (5 tests) + prompt chart JSON validation; `final_report` shown first and persisted to `0_report/investment_report.md` | FIXED (live writer run NOT RUN) |
+| D-014 | V-048 | Waiting on the macOS Documents permission prompt looks like a hang: app stays on “Loading provider catalog…”, Python child at 0% CPU in `open()` | The checkout lives inside Documents, so TCC blocks the bridge child before it can emit anything | After 4 s of silence, Analyze and Providers show **EngineAccessHint** (“Allow access to your Documents folder?”) with **Open Files & Folders Settings** (`x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders`) and **Refresh**; table body cells also get a `header: value` accessibility label | Re-ran the unanswered-prompt state: the hint, both buttons and the path guidance appear in AX; screenshot `docs/port/evidence/2026-12-30/tcc-onboarding-hint.png` (OCR). Deep link not clicked; grant state is not queried | FIXED (advisory hint; deep link not clicked) |
 
 ## Final summary (fill at Phase 6)
 
-- Total required rows: **46**
-- Passed: **5** (V-007, V-008, V-010, V-036, V-046; macOS)
+- Total required rows: **49**
+- Passed: **8** (V-007, V-008, V-010, V-036, V-046, V-047, V-048, V-049; macOS)
 - Failed: **0**
 - Blocked: **0**
 - N/A — approved: **0**
 - Not verified: **41** — see rows; the main gaps are live LLM analysis/report/save, missing-engine path, checkpoint/cancel walk, and full rendered contrast/AX5 review
-- UI verdict: `appdev-02-ui-review` — **interim only**; AX/OCR/rendered inspection done, visual contrast and AX5 pass NOT RUN (model has no image input)
+- UI verdict: `appdev-02-ui-review` — **PASS WITH FIXES**; AX/OCR/rendered inspection + light/dark contrast tokens done (V-048/V-049); VoiceOver/AX5/Increase Contrast NOT RUN
 - Commit proof: `devops-02-verify-commit` — **NOT RUN**
 - Apple package verdict: `appdev-03-apple-developer` — **NOT RUN**
 - Final release: `devops-03-release-gate` — **NOT RUN**
+
+## Follow-up report renderer/export pass — 2026-12-30
+
+- **Artifact:** `dist/SecurityAnalysisAgents.app` Release 0.3.1 (1), Apple
+  Development signed, `codesign --verify --deep --strict` OK, binary SHA-256
+  prefix `f1fced52c81614353b26f88b`, built 09:42 local on macOS 27.3.1 arm64.
+- **Rendered specimen:** reopened the saved **2802.HK** state log via
+  Run → **Open Last Saved Report** (12 original sections, signal Underweight,
+  `Saved Run`, no invented statistics). AX tree: 82 `AXHeading` + 583
+  `AXStaticText` (142,065 chars) vs the old viewer's one `AXStaticText` per
+  section. Screenshots: `docs/port/evidence/2026-12-30/report-{light,dark}-top.png`
+  plus `report-light-bear-researcher.png` and
+  `report-light-sections-jump.png`.
+- **Exports:** in-app Export PDF → 46 pages, every MediaBox 612×792 pt and
+  88,862 extractable characters (was 2 giant pages); HTML and Markdown export
+  tests pass; Copy Report pasteboard held HTML + RTF + plain Markdown.
+- **Contrast:** `Theme.readingSecondary` 8.52:1 light / 5.89:1 dark replaces
+  `secondaryLabelColor` at 3.95:1 light on white (44 sites); token audit in
+  `docs/port/evidence/2026-12-30/README.md`.
+- **Not verified:** VoiceOver, Accessibility Inspector, AX5/large text,
+  Increase Contrast/Reduce Transparency/Reduce Motion, 900×620 resize
+  screenshot, a full multi-agent run with the new Report Writer, actual
+  Share-sheet destination, HTML/Markdown save panels. The writer node was
+  verified live in isolation on the saved 2802.HK state with local qwen4
+  (9,990-char memo, 25 blocks, valid chart → HTML SVG → ImageRenderer snapshot;
+  evidence README). The macOS Documents TCC prompt blocked startup; the app now
+  shows a 4 s slow-engine hint and Files & Folders deep link (D-014), but the
+  deep link was not clicked and the true grant state is not queried.
+
+## Follow-up live PDD run — 2026-12-30
+
+- Installed app, ticker **PDD**, analysis date **2026-12-30**, all four analysts,
+  research depth 1.
+- First attempt with the saved `Ollama · Cloud` key failed immediately with
+  `Error code: 401 - ... Unauthorized`. The saved `OLLAMA_API_KEY` is rejected
+  by Ollama Cloud; the identical response is returned for an invalid test key.
+  Replace the key under **Providers** (create one at
+  `https://ollama.com/settings/keys`) to use direct cloud access.
+- With the provider switched to **Ollama · Local** (the local Ollama install
+  was signed in), the run completed: **20 LLM calls, 29 tool calls, 16:38
+  elapsed**, all seven report sections shown, signal **Underweight**. The
+  completed state log is at
+  `~/.securityanalysisagents/logs/PDD/SecurityAnalysisAgentsStrategy_logs/full_states_log_2026-12-30.json`.
+- D-006 and D-007 were found and fixed during this follow-up. The run-folder
+  path fix was verified against the completed run's actual directory.

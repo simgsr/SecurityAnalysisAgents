@@ -19,7 +19,7 @@ struct ProviderFieldsEditor: View {
                 if field.required {
                     Text("Required")
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.readingSecondary)
                 }
             }
         }

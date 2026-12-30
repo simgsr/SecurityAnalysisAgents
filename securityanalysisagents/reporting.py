@@ -16,6 +16,16 @@ def write_report_tree(final_state: dict, ticker: str, save_path) -> Path:
     save_path.mkdir(parents=True, exist_ok=True)
     sections = []
 
+    # 0. The readable memo written by the Financial Report Writer. It is the
+    # first thing a reader sees; the detailed working papers follow.
+    if final_state.get("final_report"):
+        memo_dir = save_path / "0_report"
+        memo_dir.mkdir(exist_ok=True)
+        (memo_dir / "investment_report.md").write_text(
+            final_state["final_report"], encoding="utf-8"
+        )
+        sections.append(final_state["final_report"])
+
     # 1. Analysts
     analysts_dir = save_path / "1_analysts"
     analyst_parts = []
@@ -61,11 +71,15 @@ def write_report_tree(final_state: dict, ticker: str, save_path) -> Path:
             sections.append(f"## II. Research Team Decision\n\n{content}")
 
     # 3. Trading
-    if final_state.get("trader_investment_plan"):
+    trader_plan = (
+        final_state.get("trader_investment_plan")
+        or final_state.get("trader_investment_decision")
+    )
+    if trader_plan:
         trading_dir = save_path / "3_trading"
         trading_dir.mkdir(exist_ok=True)
-        (trading_dir / "trader.md").write_text(final_state["trader_investment_plan"], encoding="utf-8")
-        sections.append(f"## III. Trading Team Plan\n\n### Trader\n{final_state['trader_investment_plan']}")
+        (trading_dir / "trader.md").write_text(trader_plan, encoding="utf-8")
+        sections.append(f"## III. Trading Team Plan\n\n### Trader\n{trader_plan}")
 
     # 4. Risk Management
     if final_state.get("risk_debate_state"):

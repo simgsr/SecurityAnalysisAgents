@@ -483,6 +483,7 @@ class SecurityAnalysisAgentsGraph:
 
     def _log_state(self, trade_date, final_state):
         """Log the final state to a JSON file."""
+        trader_plan = final_state["trader_investment_plan"]
         self.log_states_dict[str(trade_date)] = {
             "company_of_interest": final_state["company_of_interest"],
             "trade_date": final_state["trade_date"],
@@ -501,7 +502,11 @@ class SecurityAnalysisAgentsGraph:
                     "judge_decision"
                 ],
             },
-            "trader_investment_decision": final_state["trader_investment_plan"],
+            # Keep the legacy alias for existing consumers, but write the
+            # canonical graph state key too so a saved run can be rendered and
+            # re-saved without losing the Trader's report.
+            "trader_investment_plan": trader_plan,
+            "trader_investment_decision": trader_plan,
             "risk_debate_state": {
                 "aggressive_history": final_state["risk_debate_state"]["aggressive_history"],
                 "conservative_history": final_state["risk_debate_state"]["conservative_history"],
@@ -511,6 +516,7 @@ class SecurityAnalysisAgentsGraph:
             },
             "investment_plan": final_state["investment_plan"],
             "final_trade_decision": final_state["final_trade_decision"],
+            "final_report": final_state.get("final_report", ""),
         }
 
         # Save to file. Reject ticker values that would escape the

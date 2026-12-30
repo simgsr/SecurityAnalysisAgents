@@ -81,12 +81,19 @@ enum BridgeClient {
             } catch {
                 throw BridgeError.launchFailed(error.localizedDescription)
             }
+            // Drain stdout and stderr concurrently. Reading stderr to EOF
+            // before stdout deadlocks as soon as the other pipe fills its
+            // ~64 KB buffer (for example when ``latest-report`` returns a
+            // completed run, or ``save-report`` echoes a large tree); the
+            // child blocks writing stdout and the app never sees EOF.
+            let outputTask = Task.detached { stdout.fileHandleForReading.readDataToEndOfFile() }
+            let errorTask = Task.detached { stderr.fileHandleForReading.readDataToEndOfFile() }
             if let stdinData {
                 try? stdin.fileHandleForWriting.write(contentsOf: stdinData)
             }
             try? stdin.fileHandleForWriting.close()
-            let errorData = stderr.fileHandleForReading.readDataToEndOfFile()
-            let outputData = stdout.fileHandleForReading.readDataToEndOfFile()
+            let outputData = await outputTask.value
+            let errorData = await errorTask.value
             process.waitUntilExit()
             if process.terminationStatus != 0 {
                 let detail = String(data: errorData, encoding: .utf8) ?? ""

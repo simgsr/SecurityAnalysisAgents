@@ -1,0 +1,44 @@
+y=0.967 x=0.015 •00
+y=0.967 x=0.202 Run
+y=0.967 x=0.847 Run Again
+y=0.923 x=0.011 Workspace
+y=0.910 x=0.336 My stance: BUY the income sleeve on the 6.10-6.16 support cluster (Bollinger mid 6.13 / VWMA
+y=0.890 x=0.016 ~ Analyze
+y=0.885 x=0.336 6.14 / 10-EMA 6.17), sizing tor gap risk around the January FOMC, with a hard invalidation below
+y=0.854 x=0.017 ~O Providers
+y=0.862 x=0.336 6.01 (daily close). For those already long: hold and keep collecting - there is no case to sell a
+y=0.839 x=0.336 positive-total-return, deep-value, momentum-turning income position because the price chart looks
+y=0.814 x=0.016 y Run
+y=0.816 x=0.336 like a staircase that the distributions carved.
+y=0.782 x=0.336 The bear is right that this caps your upside. The bear is wrong that that's a reason to avoid it. In a
+y=0.767 x=0.010 Python Engine
+y=0.757 x=0.334 fat-middle world with a deep-value multiple and a 25%+ distribution stream, capped upside and
+y=0.742 x=0.010 • Engine ready
+y=0.726 x=0.022 SecurityAnalysisAgents
+y=0.734 x=0.336 cushioned downside is exactly the payoff profile you want. You get paid to wait for the re-rating —
+y=0.710 x=0.336 and if it comes, you're not starting from zero.
+y=0.627 x=0.336 © Bear Researcher
+y=0.627 x=0.750 1,342 words • 7 min read
+y=0.587 x=0.336 Bear Analyst: Bear Analyst - 2802.HK: The Bull Is Measuring the Right Variable, But Trusting the
+y=0.564 x=0.336 Wrong Number
+y=0.533 x=0.336 Bull, I'Il give you one concession upfront: you're right that a price-only chart is misleading for a
+y=0.508 x=0.336 monthly distribution vehicle. The 50/200-DMA gap is distorted by ex-distribution drift. Fine.
+y=0.475 x=0.336 But that concession cuts against you, not for you. If the price series is contaminated by
+y=0.451 x=0.336 distributions, then your headline "+8.3% total return" is not a clean, audited economic return
+y=0.428 x=0.336 either. It's a back-of-envelope calculation using vendor-flagged distributions whose ex-date
+y=0.404 x=0.336 behavior is ambiguous, with no verification of return-of-capital composition, no reinvestment
+y=0.380 x=0.336 assumptions, no taxes, no spreads, no fees, and no NAV total-return series. You're using the same
+y=0.357 x=0.336 contaminated data set to wave away the bear case. You can't have it both ways.
+y=0.317 x=0.334 1. The distribution is the bull case - and the biggest red flag
+y=0.284 x=0.336 The macro research itself flags 11 payments totalling 1.61 on a 6.20 close - roughly 26% of NAV in
+y=0.258 x=0.336 about 11 months. At an ATR of only 1.01% of price per day, that is almost certainly not all option
+y=0.236 x=0.336 premium. A material portion is likely return of capital.
+y=0.203 x=0.336 That matters enormously. If 2802.HK distributes 26% of NAV but the NAV is grinding lower, the
+y=0.180 x=0.334 investor is not "getting paid to wait." They are getting part of their own capital handed back while
+y=0.156 x=0.336 the asset base shrinks. Your +8.3% total return assumes those distributions are genuine economic
+y=0.133 x=0.334 income. But if they're partly ROC, then the "income engine" is at least partly a partial liquidation
+y=0.109 x=0.336 engine, and the next distribution is less secure than the last.
+y=0.075 x=0.336 And what does the price chart actually show? 7.21 → 6.20, a -14% price return. Yes, distributions
+y=0.052 x=0.334 matter. But a 26% payout stream that coincides with a 14% price decline is exactly what NAV
+y=0.029 x=0.336 erosion looks like from the outside. You call it a dividend check. I call it an unverified cash flow with a
+y=0.007 x=0.334 shrinkind collatera base.

@@ -99,3 +99,15 @@ struct LocalModelsResponse: Decodable {
 struct ClearCheckpointsResponse: Decodable {
     let cleared: Int
 }
+
+struct LatestReportResponse: Decodable {
+    let schemaVersion: Int?
+    let ok: Bool
+    let ticker: String?
+    let analysisDate: String?
+    let finalState: FinalState?
+    let decision: String?
+    let runDirectory: String?
+    let message: String?
+    let modifiedAt: String?
+}

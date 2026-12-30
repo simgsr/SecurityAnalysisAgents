@@ -21,6 +21,23 @@ Breaking changes within the 0.x line are called out explicitly.
   at the time of writing), and the local Ollama picker shows every installed
   non-cloud chat model from `ollama list` while hiding cloud proxies and
   embedding-only models.
+- **Readable macOS reports and a Financial Report Writer agent.** The Run
+  screen now renders Markdown as a real document (heading hierarchy, paragraphs,
+  nested lists, GFM tables, quotes, code, dividers and Swift Charts) with a
+  700 pt reading column, reading time and a Sections jump menu. A new Report
+  Writer node runs after the Portfolio Manager and condenses the research
+  package into an `Investment Committee Brief` (title, subtitle, executive
+  summary, key takeaways, investment case, metrics table with a validated
+  `chart` block, risks/data gaps, what changes the view, action plan, source
+  notes) stored as `final_report`.
+- **Export, copy and share from the macOS app.** Export the finished report as
+  PDF (normal Letter pages), HTML or Markdown; Copy Report (HTML + RTF with a
+  Markdown fallback); Copy as Markdown; Share Report (PDF through the system
+  share picker); and Save Full Report Tree. Exports are built from the same
+  parsed blocks as the preview, so headings and tables survive.
+- **Reopen the last saved report.** `macos_bridge latest-report` returns the
+  most recent completed state log, and Run → **Open Last Saved Report** brings
+  it back after a relaunch (12 original agent reports, or 13 with the memo).
 
 ### Changed
 
@@ -44,6 +61,49 @@ Breaking changes within the 0.x line are called out explicitly.
   - Update imports from `tradingagents...` to `securityanalysisagents...` and
     `TradingAgentsGraph` to `SecurityAnalysisAgentsGraph`; reinstall so the
     renamed CLI entrypoint is on your `PATH` (`pip install -e .`).
+
+### Fixed
+
+- **macOS report viewer no longer collapses a report into one wall of text.**
+  `MarkdownText` used `Text(AttributedString(markdown:))`, which is inline-only:
+  headings, tables and paragraph breaks disappeared. Replaced with a block
+  parser/renderer and a content-keyed parse cache; the 2802.HK accessibility
+  tree now has 82 `AXHeading`s and 583 text nodes instead of one `AXStaticText`
+  per section.
+- **macOS `BridgeClient.runCommand` deadlock on large output.** Reading stderr
+  to EOF before stdout hung whenever a command (e.g. a 139 KB `latest-report`
+  reply) filled one pipe. stdout and stderr are now drained concurrently.
+- **Light-mode secondary text contrast.** `secondaryLabelColor` measured
+  3.95:1 on white at caption size. Added the dynamic `Theme.readingSecondary`
+  token (8.52:1 light, 5.89:1 dark), replaced 44 text sites, removed `.tertiary`
+  from readable copy, and moved status-tone colour into dots/icons with primary
+  text.
+- **PDF export was a giant canvas.** WebKit `createPDF` with no rect produced 2
+  pages of 794×14,400 pt for the 2802.HK report. The exporter now slices at DOM
+  block boundaries (`WKPDFConfiguration.rect`) and places slices on 612×792 pt
+  Letter pages: 46 pages, 88,862 extractable characters, vector text preserved.
+- **macOS Documents-permission wait is explained.** If the engine has not
+  answered after 4 seconds, Analyze and Providers now show an in-app
+  “Allow access to your Documents folder?” hint with **Open Files & Folders
+  Settings** and **Refresh** buttons, so an unanswered TCC prompt no longer
+  looks like a hung app. Report table body cells also carry a `column: value`
+  accessibility label.
+- **All original agents appear in macOS reports.** The Run screen, export, copy
+  and share now include the Bull and Bear researchers' cases and all three risk
+  analysts' histories alongside the four analyst reports, Research Manager,
+  Trader and Portfolio Manager. The Financial Report Writer also receives every
+  one of those original agent outputs. Saved runs persist the canonical Trader
+  plan key (while still reading the legacy alias), so the Trader report is not
+  lost after a reload or report-tree save.
+- **Actionable macOS API-key failures.** When a provider rejects the saved API
+  key (HTTP 401), the bridge now tells the user which key to replace under
+  **Providers** and links to the provider's key page, instead of only showing
+  the raw SDK error string. The original provider detail is retained for
+  diagnosis.
+- **macOS “Open Run Folder” opens the folder the engine wrote.** The bridge's
+  `runDirectory` event now reports the
+  `SecurityAnalysisAgentsStrategy_logs` directory containing the completed
+  state log, instead of a per-date directory that was never created.
 
 ## [0.3.1] — 2026-07-05
 

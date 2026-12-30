@@ -1,0 +1,9 @@
+y=0.967 x=0.016 • •
+y=0.965 x=0.202 New Analysis
+y=0.504 x=0.525 Loading provider catalog...
+y=0.447 x=0.405 Allow access to your Documents folder?
+y=0.416 x=0.387 The Python engine reads the checkout that lives in your Documents folder. macOS
+y=0.398 x=0.387 may be showing a permission prompt - click Allow. If you already dismissed it, open
+y=0.379 x=0.387 Files & Folders settings, enable SecurityAnalysisAgents, then press Refresh.
+y=0.343 x=0.397 Open Files & Folders Settings
+y=0.343 x=0.575 Refresh

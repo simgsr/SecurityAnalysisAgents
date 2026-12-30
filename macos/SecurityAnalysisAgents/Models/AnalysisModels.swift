@@ -65,6 +65,7 @@ struct BridgeStats: Codable, Equatable {
 }
 
 struct FinalState: Codable, Equatable {
+    var finalReport: String?
     var marketReport: String?
     var sentimentReport: String?
     var newsReport: String?
@@ -80,6 +81,7 @@ struct FinalState: Codable, Equatable {
     var instrumentContext: String?
 
     enum CodingKeys: String, CodingKey {
+        case finalReport = "final_report"
         case marketReport = "market_report"
         case sentimentReport = "sentiment_report"
         case newsReport = "news_report"
@@ -104,18 +106,37 @@ struct FinalState: Codable, Equatable {
 
     func value(for section: ReportSection) -> String? {
         switch section {
-        case .market: return marketReport
-        case .sentiment: return sentimentReport
-        case .news: return newsReport
-        case .fundamentals: return fundamentalsReport
-        case .investmentPlan: return investmentPlan
-        case .trader: return traderInvestmentPlan
-        case .final: return finalTradeDecision
+        case .finalReport: return nonEmpty(finalReport)
+        case .market: return nonEmpty(marketReport)
+        case .sentiment: return nonEmpty(sentimentReport)
+        case .news: return nonEmpty(newsReport)
+        case .fundamentals: return nonEmpty(fundamentalsReport)
+        case .investmentPlan:
+            return nonEmpty(investmentPlan)
+                ?? nonEmpty(investmentDebateState?.judgeDecision)
+        case .trader: return nonEmpty(traderInvestmentPlan)
+        case .final:
+            return nonEmpty(finalTradeDecision)
+                ?? nonEmpty(riskDebateState?.judgeDecision)
+        case .bullResearcher: return nonEmpty(investmentDebateState?.bullHistory)
+        case .bearResearcher: return nonEmpty(investmentDebateState?.bearHistory)
+        case .aggressiveRisk: return nonEmpty(riskDebateState?.aggressiveHistory)
+        case .conservativeRisk: return nonEmpty(riskDebateState?.conservativeHistory)
+        case .neutralRisk: return nonEmpty(riskDebateState?.neutralHistory)
         }
+    }
+
+    private func nonEmpty(_ value: String?) -> String? {
+        guard let value,
+              !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return nil
+        }
+        return value
     }
 
     mutating func setValue(_ value: String, for section: ReportSection) {
         switch section {
+        case .finalReport: finalReport = value
         case .market: marketReport = value
         case .sentiment: sentimentReport = value
         case .news: newsReport = value
@@ -123,6 +144,26 @@ struct FinalState: Codable, Equatable {
         case .investmentPlan: investmentPlan = value
         case .trader: traderInvestmentPlan = value
         case .final: finalTradeDecision = value
+        case .bullResearcher:
+            var state = investmentDebateState ?? DebateState()
+            state.bullHistory = value
+            investmentDebateState = state
+        case .bearResearcher:
+            var state = investmentDebateState ?? DebateState()
+            state.bearHistory = value
+            investmentDebateState = state
+        case .aggressiveRisk:
+            var state = riskDebateState ?? RiskState()
+            state.aggressiveHistory = value
+            riskDebateState = state
+        case .conservativeRisk:
+            var state = riskDebateState ?? RiskState()
+            state.conservativeHistory = value
+            riskDebateState = state
+        case .neutralRisk:
+            var state = riskDebateState ?? RiskState()
+            state.neutralHistory = value
+            riskDebateState = state
         }
     }
 }
@@ -162,37 +203,55 @@ struct RiskState: Codable, Equatable {
 }
 
 enum ReportSection: String, CaseIterable, Identifiable {
+    case finalReport = "final_report"
+    case final = "final_trade_decision"
+    case investmentPlan = "investment_plan"
+    case bullResearcher = "bull_history"
+    case bearResearcher = "bear_history"
+    case trader = "trader_investment_plan"
+    case aggressiveRisk = "aggressive_history"
+    case conservativeRisk = "conservative_history"
+    case neutralRisk = "neutral_history"
     case market = "market_report"
     case sentiment = "sentiment_report"
     case news = "news_report"
     case fundamentals = "fundamentals_report"
-    case investmentPlan = "investment_plan"
-    case trader = "trader_investment_plan"
-    case final = "final_trade_decision"
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
+        case .finalReport: return "Investment Committee Brief"
+        case .final: return "Portfolio Decision"
+        case .investmentPlan: return "Research Team Plan"
+        case .bullResearcher: return "Bull Researcher"
+        case .bearResearcher: return "Bear Researcher"
+        case .trader: return "Trader Plan"
+        case .aggressiveRisk: return "Aggressive Risk Analyst"
+        case .conservativeRisk: return "Conservative Risk Analyst"
+        case .neutralRisk: return "Neutral Risk Analyst"
         case .market: return "Market Analysis"
         case .sentiment: return "Sentiment Analysis"
         case .news: return "News Analysis"
         case .fundamentals: return "Fundamentals Analysis"
-        case .investmentPlan: return "Research Team Plan"
-        case .trader: return "Trader Plan"
-        case .final: return "Portfolio Decision"
         }
     }
 
     var icon: String {
         switch self {
+        case .finalReport: return "doc.text"
+        case .final: return "checkmark.seal"
+        case .investmentPlan: return "person.2.wave.2"
+        case .bullResearcher: return "arrow.up.right.circle"
+        case .bearResearcher: return "arrow.down.right.circle"
+        case .trader: return "arrow.left.arrow.right"
+        case .aggressiveRisk: return "flame"
+        case .conservativeRisk: return "shield"
+        case .neutralRisk: return "scalemass"
         case .market: return "chart.line.uptrend.xyaxis"
         case .sentiment: return "bubble.left.and.bubble.right"
         case .news: return "newspaper"
         case .fundamentals: return "building.columns"
-        case .investmentPlan: return "person.2.wave.2"
-        case .trader: return "arrow.left.arrow.right"
-        case .final: return "checkmark.seal"
         }
     }
 }

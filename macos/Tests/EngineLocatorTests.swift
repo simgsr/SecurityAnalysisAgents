@@ -111,3 +111,23 @@ final class KeychainStoreTests: XCTestCase {
         XCTAssertNil(KeychainStore.read(account: account))
     }
 }
+
+final class ProtectedFolderTests: XCTestCase {
+    func testDocumentsDesktopAndDownloadsAreRecognized() {
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        XCTAssertEqual(
+            Platform.protectedFolderName(for: home.appendingPathComponent("Documents/git/project")),
+            "Documents"
+        )
+        XCTAssertEqual(
+            Platform.protectedFolderName(for: home.appendingPathComponent("Desktop/project")),
+            "Desktop"
+        )
+        XCTAssertEqual(
+            Platform.protectedFolderName(for: home.appendingPathComponent("Downloads/project")),
+            "Downloads"
+        )
+        XCTAssertNil(Platform.protectedFolderName(for: home.appendingPathComponent("Developer/project")))
+        XCTAssertNil(Platform.protectedFolderName(for: home.appendingPathComponent("Documents-archive/project")))
+    }
+}

@@ -11,7 +11,10 @@ import pytest
 
 from securityanalysisagents.llm_clients.factory import create_llm_client
 from securityanalysisagents.macos_bridge import (
+    _latest_report,
     _redact,
+    _report_sections,
+    _run_error_message,
     _run_request,
     _save_report,
     _state_subset,
@@ -147,6 +150,54 @@ def test_redaction_and_state_subset_do_not_leak_secret_values(monkeypatch):
 
 
 @pytest.mark.unit
+def test_report_sections_include_every_debate_agent_output():
+    state = {
+        "market_report": "Market report",
+        "investment_debate_state": {
+            "bull_history": "Bull case",
+            "bear_history": "Bear case",
+            "judge_decision": "Research plan",
+        },
+        "risk_debate_state": {
+            "aggressive_history": "Aggressive case",
+            "conservative_history": "Conservative case",
+            "neutral_history": "Neutral case",
+            "judge_decision": "Portfolio decision",
+        },
+    }
+
+    sections = _report_sections(state)
+
+    assert sections["market_report"] == "Market report"
+    assert sections["bull_history"] == "Bull case"
+    assert sections["bear_history"] == "Bear case"
+    assert sections["aggressive_history"] == "Aggressive case"
+    assert sections["conservative_history"] == "Conservative case"
+    assert sections["neutral_history"] == "Neutral case"
+    # These duplicate the top-level investment_plan/final_trade_decision.
+    assert "judge_decision" not in sections
+
+
+@pytest.mark.unit
+def test_auth_failure_is_actionable_and_redacted(monkeypatch):
+    monkeypatch.setenv("OLLAMA_API_KEY", "secret-value-123")
+    exc = RuntimeError("Error code: 401 - Unauthorized secret-value-123")
+    message = _run_error_message(exc, "ollama_cloud")
+    assert message.startswith("Ollama · Cloud rejected the saved API key.")
+    assert "Error code: 401" in message  # original provider detail is retained
+    assert "OLLAMA_API_KEY" in message
+    assert "https://ollama.com/settings/keys" in message
+    assert "secret-value-123" not in message
+
+
+@pytest.mark.unit
+def test_non_auth_error_keeps_provider_detail():
+    assert _run_error_message(RuntimeError("rate limit exceeded"), "ollama_cloud") == (
+        "rate limit exceeded"
+    )
+
+
+@pytest.mark.unit
 def test_save_report_command_writes_tree(tmp_path, capsys):
     state = {
         "market_report": "Market report",
@@ -226,7 +277,16 @@ def test_run_request_streams_events_and_completes(monkeypatch, capsys):
                 "messages": [],
                 "market_report": "Market report",
                 "final_trade_decision": "Final decision",
-                "risk_debate_state": {"judge_decision": "Final decision"},
+                "investment_debate_state": {
+                    "bull_history": "Bull case",
+                    "bear_history": "Bear case",
+                },
+                "risk_debate_state": {
+                    "aggressive_history": "Aggressive case",
+                    "conservative_history": "Conservative case",
+                    "neutral_history": "Neutral case",
+                    "judge_decision": "Final decision",
+                },
             }
 
         def _log_state(self, trade_date, state):
@@ -255,11 +315,26 @@ def test_run_request_streams_events_and_completes(monkeypatch, capsys):
     assert "message" in types
     assert "report" in types
     assert types[-1] == "complete"
+    report_sections = {
+        line["section"] for line in lines if line["type"] == "report"
+    }
+    assert {
+        "market_report",
+        "bull_history",
+        "bear_history",
+        "aggressive_history",
+        "conservative_history",
+        "neutral_history",
+    } <= report_sections
     complete = lines[-1]
     assert complete["decision"] == "HOLD"
     assert complete["finalState"]["market_report"] == "Market report"
-    assert complete["finalState"].get("investment_debate_state") is None
+    assert complete["finalState"]["investment_debate_state"]["bull_history"] == "Bull case"
+    assert complete["finalState"]["risk_debate_state"]["neutral_history"] == "Neutral case"
     assert complete["stats"]["llm_calls"] == 0
+    assert complete["runDirectory"].endswith(
+        "/AAPL/SecurityAnalysisAgentsStrategy_logs"
+    )
 
 
 @pytest.mark.unit
@@ -277,3 +352,56 @@ def test_run_request_rejects_unknown_provider_without_side_effects(monkeypatch, 
     events = [json.loads(line) for line in capsys.readouterr().out.splitlines() if line.strip()]
     assert events[-1]["type"] == "error"
     assert "Unsupported LLM provider" in events[-1]["message"]
+
+
+@pytest.mark.unit
+def test_latest_report_returns_the_same_final_state_shape(tmp_path, monkeypatch, capsys):
+    from securityanalysisagents.default_config import DEFAULT_CONFIG
+
+    monkeypatch.setitem(DEFAULT_CONFIG, "results_dir", str(tmp_path))
+    log_dir = tmp_path / "AAPL" / "SecurityAnalysisAgentsStrategy_logs"
+    log_dir.mkdir(parents=True)
+    (log_dir / "full_states_log_2026-12-29.json").write_text(
+        json.dumps({
+            "company_of_interest": "AAPL",
+            "trade_date": "2026-12-29",
+            "market_report": "Market report",
+            "final_report": "# AAPL — Investment Committee Brief",
+            "final_trade_decision": "**Rating**: Buy\n**Executive Summary**: Add.",
+            "trader_investment_decision": "Trader plan",
+            "investment_debate_state": {
+                "bull_history": "Bull case",
+                "bear_history": "Bear case",
+            },
+            "risk_debate_state": {
+                "aggressive_history": "Aggressive case",
+                "conservative_history": "Conservative case",
+                "neutral_history": "Neutral case",
+            },
+        }),
+        encoding="utf-8",
+    )
+
+    assert _latest_report() == 0
+    event = json.loads(capsys.readouterr().out)
+    assert event["ok"] is True
+    assert event["ticker"] == "AAPL"
+    assert event["analysisDate"] == "2026-12-29"
+    assert event["decision"] == "Buy"
+    assert event["finalState"]["market_report"] == "Market report"
+    assert event["finalState"]["trader_investment_plan"] == "Trader plan"
+    assert event["finalState"]["final_report"].startswith("# AAPL")
+    assert event["finalState"]["investment_debate_state"]["bull_history"] == "Bull case"
+    assert event["finalState"]["risk_debate_state"]["conservative_history"] == "Conservative case"
+    assert event["runDirectory"] == str(log_dir)
+
+
+@pytest.mark.unit
+def test_latest_report_without_logs_says_so(tmp_path, monkeypatch, capsys):
+    from securityanalysisagents.default_config import DEFAULT_CONFIG
+
+    monkeypatch.setitem(DEFAULT_CONFIG, "results_dir", str(tmp_path))
+    assert _latest_report() == 0
+    event = json.loads(capsys.readouterr().out)
+    assert event["ok"] is False
+    assert "No saved report" in event["message"]

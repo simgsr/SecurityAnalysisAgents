@@ -1,0 +1,9 @@
+y=0.914 x=0.066 Key price levels
+y=0.863 x=0.066 HKD per unit
+y=0.145 x=0.075 Close
+y=0.147 x=0.219 50-DMA
+y=0.147 x=0.377 10 EMA
+y=0.148 x=0.539 VWMA
+y=0.145 x=0.661 Bollinger lower
+y=0.147 x=0.837 200-DMA
+y=0.072 x=0.021 Source: Market Analyst report

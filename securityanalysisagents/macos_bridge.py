@@ -35,6 +35,7 @@ import traceback
 from pathlib import Path
 from typing import Any
 
+from securityanalysisagents.dataflows.utils import safe_ticker_component
 from securityanalysisagents.provider_catalog import (
     ollama_cloud_models_from_tags,
     ollama_local_models_from_tags,
@@ -43,6 +44,7 @@ from securityanalysisagents.provider_catalog import (
 
 SCHEMA_VERSION = 1
 REPORT_FIELDS = (
+    "final_report",
     "market_report",
     "sentiment_report",
     "news_report",
@@ -58,6 +60,17 @@ STATE_FIELDS = REPORT_FIELDS + (
     "trade_date",
     "asset_type",
     "instrument_context",
+)
+DEBATE_REPORT_FIELDS = (
+    ("investment_debate_state", ("bull_history", "bear_history")),
+    (
+        "risk_debate_state",
+        (
+            "aggressive_history",
+            "conservative_history",
+            "neutral_history",
+        ),
+    ),
 )
 ANALYST_IDS = {"market", "social", "news", "fundamentals"}
 OPENROUTER_MAINSTREAM = {
@@ -80,6 +93,38 @@ def _redact(text: str) -> str:
     return text
 
 
+def _run_error_message(exc: BaseException, provider: str) -> str:
+    """Return a redacted, actionable error for a failed analysis request.
+
+    Provider SDKs usually surface authentication failures as a raw
+    ``Error code: 401 - ...`` string.  In the app that reads like an engine
+    bug even though the fix is to replace the saved key.  Keep the original
+    provider detail but lead with what the user can do about it.
+    """
+    detail = _redact(str(exc)) or exc.__class__.__name__
+    lowered = detail.lower()
+    auth_failure = any(
+        marker in lowered
+        for marker in ("401", "unauthorized", "invalid api key", "invalid_api_key", "authentication")
+    )
+    if not auth_failure:
+        return detail
+
+    info = next((p for p in provider_catalog()["providers"] if p["id"] == provider), None)
+    if info is None:
+        return detail
+
+    lines = [f"{info.get('name') or provider} rejected the saved API key."]
+    if info.get("keyEnv"):
+        lines.append(
+            f"Open Providers, replace {info['keyEnv']} with a valid key, then run again."
+        )
+    if info.get("keyURL"):
+        lines.append(f"Create a new key at {info['keyURL']}.")
+    lines.append(f"Provider error: {detail}")
+    return "\n".join(lines)
+
+
 def _json_safe(value: Any) -> Any:
     if value is None or isinstance(value, (str, int, float, bool)):
         return value
@@ -92,6 +137,30 @@ def _json_safe(value: Any) -> Any:
 
 def _state_subset(state: dict[str, Any]) -> dict[str, Any]:
     return {key: _json_safe(state[key]) for key in STATE_FIELDS if key in state}
+
+
+def _report_sections(state: dict[str, Any]) -> dict[str, str]:
+    """Return every agent-authored report, including the debate transcripts.
+
+    The original graph keeps the Bull/Bear researchers and the three risk
+    analysts inside nested debate-state dictionaries.  The Run screen displays
+    one paper per agent, so expose those nested reports as first-class section
+    values instead of dropping them from live events.
+    """
+    reports: dict[str, str] = {}
+    for field in REPORT_FIELDS:
+        value = state.get(field)
+        if isinstance(value, str) and value.strip():
+            reports[field] = value
+    for container, fields in DEBATE_REPORT_FIELDS:
+        debate = state.get(container)
+        if not isinstance(debate, dict):
+            continue
+        for field in fields:
+            value = debate.get(field)
+            if isinstance(value, str) and value.strip():
+                reports[field] = value
+    return reports
 
 
 def _python_version_ok() -> tuple[int, int]:
@@ -325,11 +394,7 @@ def _run_request(request: dict[str, Any]) -> int:
                                 }
                             )
 
-            for section in REPORT_FIELDS:
-                content = chunk.get(section)
-                if not content:
-                    continue
-                text = content if isinstance(content, str) else str(content)
+            for section, text in _report_sections(chunk).items():
                 if last_sections.get(section) == text:
                     continue
                 last_sections[section] = text
@@ -369,7 +434,9 @@ def _run_request(request: dict[str, Any]) -> int:
                 "stats": stats_handler.get_stats(),
                 "elapsed": round(time.monotonic() - started, 2),
                 "runDirectory": str(
-                    Path(config["results_dir"]) / ticker / analysis_date
+                    Path(config["results_dir"])
+                    / safe_ticker_component(ticker)
+                    / "SecurityAnalysisAgentsStrategy_logs"
                 ),
             }
         )
@@ -380,7 +447,7 @@ def _run_request(request: dict[str, Any]) -> int:
     except BaseException as exc:
         detail = _redact(traceback.format_exc())
         print(detail, file=sys.stderr, flush=True)
-        _emit({"type": "error", "message": _redact(str(exc)) or exc.__class__.__name__})
+        _emit({"type": "error", "message": _run_error_message(exc, provider)})
         return 1
     finally:
         if checkpointer_ctx is not None:
@@ -545,6 +612,81 @@ def _save_report(request: dict[str, Any]) -> int:
         return 1
 
 
+def _latest_report() -> int:
+    """Return the most recently written completed state log for the Run screen.
+
+    The macOS app keeps the live run in memory.  Without this command a
+    relaunch shows an empty Run screen even though the engine wrote a complete
+    report to disk.  The payload mirrors the ``complete`` event's
+    ``finalState`` so the same report renderer and export actions can read it.
+    """
+    from securityanalysisagents.agents.utils.rating import parse_rating
+    from securityanalysisagents.default_config import DEFAULT_CONFIG
+
+    results_dir = Path(DEFAULT_CONFIG["results_dir"])
+    try:
+        candidates = list(results_dir.glob("*/*/full_states_log_*.json"))
+    except OSError as exc:
+        _emit({"schemaVersion": SCHEMA_VERSION, "ok": False, "message": _redact(str(exc))})
+        return 0
+    if not candidates:
+        _emit({
+            "schemaVersion": SCHEMA_VERSION,
+            "ok": False,
+            "message": "No saved report was found yet. Run an analysis first.",
+        })
+        return 0
+
+    try:
+        path = max(candidates, key=lambda candidate: candidate.stat().st_mtime)
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            raise ValueError("The saved report is not a JSON object.")
+    except Exception as exc:
+        _emit({"schemaVersion": SCHEMA_VERSION, "ok": False, "message": _redact(str(exc))})
+        return 0
+
+    final_state: dict[str, Any] = {
+        key: raw[key]
+        for key in REPORT_FIELDS
+        if isinstance(raw.get(key), str) and raw[key].strip()
+    }
+    trader = raw.get("trader_investment_plan") or raw.get("trader_investment_decision")
+    if isinstance(trader, str) and trader.strip():
+        final_state["trader_investment_plan"] = trader
+    for key in ("investment_debate_state", "risk_debate_state"):
+        if isinstance(raw.get(key), dict):
+            final_state[key] = raw[key]
+    for key in ("company_of_interest", "trade_date", "asset_type", "instrument_context"):
+        if isinstance(raw.get(key), str):
+            final_state[key] = raw[key]
+
+    if not _report_sections(final_state):
+        _emit({
+            "schemaVersion": SCHEMA_VERSION,
+            "ok": False,
+            "message": "The saved run has no report sections.",
+        })
+        return 0
+
+    ticker = str(raw.get("company_of_interest") or path.parent.parent.name)
+    analysis_date = str(raw.get("trade_date") or "")
+    decision = parse_rating(str(final_state.get("final_trade_decision") or ""))
+    _emit({
+        "schemaVersion": SCHEMA_VERSION,
+        "ok": True,
+        "ticker": ticker,
+        "analysisDate": analysis_date,
+        "finalState": _json_safe(final_state),
+        "decision": _redact(str(decision)) if decision else None,
+        "runDirectory": str(path.parent),
+        "modifiedAt": time.strftime(
+            "%Y-%m-%dT%H:%M:%S", time.localtime(path.stat().st_mtime)
+        ),
+    })
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=[
@@ -557,6 +699,7 @@ def main(argv: list[str] | None = None) -> int:
         "pull-model",
         "openrouter-models",
         "ollama-cloud-models",
+        "latest-report",
     ])
     parser.add_argument("--base-url", default="")
     parser.add_argument("--model", default="")
@@ -595,6 +738,8 @@ def main(argv: list[str] | None = None) -> int:
         return _openrouter_models_command()
     if args.command == "ollama-cloud-models":
         return _ollama_cloud_models_command()
+    if args.command == "latest-report":
+        return _latest_report()
     return 2
 
 

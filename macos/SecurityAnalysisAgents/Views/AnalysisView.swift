@@ -10,8 +10,13 @@ struct AnalysisView: View {
             } else if let message = model.catalogError {
                 EngineProblemView(message: message)
             } else if model.catalog == nil {
-                ProgressView("Loading provider catalog…")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                VStack(spacing: 16) {
+                    ProgressView("Loading provider catalog…")
+                    if model.engineSlowHint {
+                        EngineAccessHint()
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 form
             }
@@ -40,9 +45,12 @@ struct AnalysisView: View {
                         .autocorrectionDisabled()
                 }
                 if let error = model.tickerValidationError {
-                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                    InlineStatusLabel(
+                        text: error,
+                        systemImage: "exclamationmark.triangle.fill",
+                        tint: .orange
+                    )
                         .font(.callout)
-                        .foregroundStyle(.orange)
                 }
                 HStack {
                     Text("Detected asset")
@@ -61,7 +69,7 @@ struct AnalysisView: View {
                 .datePickerStyle(.field)
                 Text("Dates after today are not allowed.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readingSecondary)
             }
 
             if let catalog = model.catalog {
@@ -84,16 +92,19 @@ struct AnalysisView: View {
                                 if model.isCryptoTicker && analyst.id == "fundamentals" {
                                     Text("not available for crypto")
                                         .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(Color.readingSecondary)
                                 }
                             }
                         }
                         .disabled(model.isCryptoTicker && analyst.id == "fundamentals")
                     }
                     if model.orderedSelectedAnalysts.isEmpty {
-                        Text("Select at least one analyst.")
+                        InlineStatusLabel(
+                            text: "Select at least one analyst.",
+                            systemImage: "exclamationmark.triangle.fill",
+                            tint: .orange
+                        )
                             .font(.callout)
-                            .foregroundStyle(.orange)
                     }
                     Picker("Research depth", selection: $model.researchDepth) {
                         ForEach(catalog.depthOptions) { option in
@@ -127,7 +138,7 @@ struct AnalysisView: View {
                             VStack(alignment: .leading, spacing: 9) {
                                 Text("Provider settings")
                                     .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.readingSecondary)
                                 ProviderFieldsEditor(provider: provider)
                             }
                         }
@@ -150,7 +161,7 @@ struct AnalysisView: View {
                     Toggle("Enable checkpoint resume", isOn: $model.checkpointEnabled)
                     Text("Checkpoints let an interrupted run resume from its last successful step. They are cleared after a successful run.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.readingSecondary)
                     HStack {
                         Button("Clear Checkpoints…") { model.requestClearCheckpoints() }
                         Spacer()
@@ -160,14 +171,20 @@ struct AnalysisView: View {
 
             Section("Ready") {
                 if model.validationMessages.isEmpty {
-                    Label("Ready to run", systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
+                    InlineStatusLabel(
+                        text: "Ready to run",
+                        systemImage: "checkmark.circle.fill",
+                        tint: .green
+                    )
                 } else {
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(Array(model.validationMessages.enumerated()), id: \.offset) { _, message in
-                            Label(message, systemImage: "exclamationmark.triangle.fill")
+                            InlineStatusLabel(
+                                text: message,
+                                systemImage: "exclamationmark.triangle.fill",
+                                tint: .orange
+                            )
                                 .font(.callout)
-                                .foregroundStyle(.orange)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -178,11 +195,11 @@ struct AnalysisView: View {
         .safeAreaInset(edge: .bottom) {
             HStack(spacing: 12) {
                 if let firstIssue = model.validationMessages.first {
-                    Label(
-                        firstIssue,
-                        systemImage: "exclamationmark.triangle.fill"
+                    InlineStatusLabel(
+                        text: firstIssue,
+                        systemImage: "exclamationmark.triangle.fill",
+                        tint: .orange
                     )
-                    .foregroundStyle(.orange)
                     .lineLimit(1)
                 }
                 Spacer()
@@ -213,7 +230,7 @@ struct AnalysisView: View {
                 .accessibilityHidden(true)
             Text(localStatusText)
                 .font(.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.readingSecondary)
             Spacer()
             Button("Refresh") {
                 Task { await model.refreshLocalOllama() }
@@ -260,7 +277,7 @@ struct AnalysisView: View {
                     .font(.callout)
                 Text(env)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readingSecondary)
                     .textSelection(.enabled)
             }
             Spacer()

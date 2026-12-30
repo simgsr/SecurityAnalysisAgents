@@ -3,6 +3,15 @@ import SwiftUI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Optional, app-local appearance override used by the rendered UI
+        // review (SAA_AppearanceOverride = dark|light). No global system
+        // setting is touched, and the app follows macOS when this is absent.
+        if let appearance = UserDefaults.standard.string(forKey: "SAA_AppearanceOverride") {
+            NSApp.appearance = NSAppearance(named: appearance == "dark" ? .darkAqua : .aqua)
+        }
+    }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         true
     }
@@ -46,6 +55,17 @@ struct SecurityAnalysisAgentsApp: App {
                 }
                 .keyboardShortcut("s", modifiers: .command)
                 .disabled(model.runFinalState == nil || model.isSavingReport)
+                Divider()
+                Button("Copy Report") { model.copyReport() }
+                    .disabled(!model.hasExportableReport)
+                Button("Share Report…") { Task { await model.shareReport() } }
+                    .disabled(!model.hasExportableReport || model.isExporting)
+                Menu("Export") {
+                    Button("PDF…") { Task { await model.exportReport(.pdf) } }
+                    Button("HTML…") { Task { await model.exportReport(.html) } }
+                    Button("Markdown…") { Task { await model.exportReport(.markdown) } }
+                }
+                .disabled(!model.hasExportableReport || model.isExporting)
                 Button("Clear Checkpoints…") { model.requestClearCheckpoints() }
                     .disabled(model.engineRoot == nil)
                 Divider()

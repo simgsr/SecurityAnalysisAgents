@@ -214,7 +214,15 @@ You will see a screen where you can select your desired tickers, analysis date, 
 
 The repository now includes a native SwiftUI macOS app. It keeps the Python
 analysis engine and adds a desktop workflow for the same analysis form, live
-progress, report viewing/saving, checkpoints, and provider/key management.
+progress, report reading/export, checkpoints, and provider/key management.
+The Run screen renders the report as a document (title hierarchy, paragraphs,
+lists, tables and native charts), with a **Sections** jump menu and a
+**Share & Export** menu: Export PDF (Letter pages), HTML or Markdown, Copy
+Report (rich text with Markdown fallback), Share Report…, and Save Full Report
+Tree. **Open Last Saved Report** reopens the most recent completed run from the
+engine's state log after a relaunch. A final Financial Report Writer step
+turns the team's working papers into the titled **Investment Committee Brief**
+shown first in the report.
 
 Requirements:
 

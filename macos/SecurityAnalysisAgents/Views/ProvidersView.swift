@@ -17,8 +17,13 @@ struct ProvidersView: View {
             } else if let message = model.catalogError {
                 EngineProblemView(message: message)
             } else {
-                ProgressView("Loading providers…")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                VStack(spacing: 16) {
+                    ProgressView("Loading providers…")
+                    if model.engineSlowHint {
+                        EngineAccessHint()
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .navigationTitle("Providers & Keys")
@@ -88,7 +93,7 @@ private struct ProviderListRow: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: icon)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.readingSecondary)
                 .frame(width: 20)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
@@ -96,7 +101,7 @@ private struct ProviderListRow: View {
                     .lineLimit(1)
                 Text(provider.vendor)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readingSecondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
@@ -188,9 +193,9 @@ struct ProviderDetailView: View {
                     )
                 }
                 Text(provider.vendor)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readingSecondary)
                 Text(provider.summary)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readingSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -238,7 +243,7 @@ struct ProviderDetailView: View {
                 .buttonStyle(.bordered)
                 Text("Showing every local, tool-capable chat model from Ollama; cloud and embedding models are hidden.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readingSecondary)
             }
             if provider.id == "ollama_cloud" {
                 HStack(spacing: 10) {
@@ -255,12 +260,12 @@ struct ProviderDetailView: View {
                 if let message = model.ollamaCloudMessage {
                     Text(message)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.readingSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text("Showing available Ollama Cloud models that support completion and tool calling.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readingSecondary)
             }
             if provider.id == "openrouter" {
                 HStack(spacing: 10) {
@@ -277,7 +282,7 @@ struct ProviderDetailView: View {
                 if let message = model.openRouterMessage {
                     Text(message)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.readingSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -292,7 +297,7 @@ struct ProviderDetailView: View {
                     .frame(width: 8, height: 8)
                     .accessibilityHidden(true)
                 Text(localStatusText)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readingSecondary)
                 Spacer()
                 if model.isRefreshingLocalModels {
                     ProgressView().controlSize(.small)
@@ -317,7 +322,7 @@ struct ProviderDetailView: View {
             if let message = model.localModelMessage, !message.isEmpty {
                 Text(message)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readingSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             }
@@ -363,16 +368,16 @@ struct KeyEntryView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(provider.keyHint.isEmpty ? env : provider.keyHint)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readingSecondary)
                 Spacer()
                 Text(statusText)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(statusColor)
+                    .foregroundStyle(.primary)
             }
             if provider.keyOptional {
                 Text("Optional: leave empty for a local/keyless endpoint.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readingSecondary)
             }
             HStack(spacing: 8) {
                 SecureField("API key", text: $draft)
@@ -416,18 +421,18 @@ struct KeyEntryView: View {
             if let feedback = model.keyFeedback[env] {
                 Text(feedback)
                     .font(.caption)
-                    .foregroundStyle(feedbackColor(feedback))
+                    .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if environmentOnly {
                 Text("Using a key from the environment or .env. A Keychain key takes precedence.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readingSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text("Account: \(env)")
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Color.readingSecondary)
                 .textSelection(.enabled)
         }
         .alert("Remove saved \(provider.keyLabel)?", isPresented: $confirmRemove) {
@@ -446,15 +451,4 @@ struct KeyEntryView: View {
         return provider.requiresKey ? "Required" : "Optional"
     }
 
-    private var statusColor: Color {
-        if available { return .green }
-        return provider.requiresKey ? .orange : .secondary
-    }
-
-    private func feedbackColor(_ message: String) -> Color {
-        if message.localizedCaseInsensitiveContains("saved") || message.localizedCaseInsensitiveContains("removed") {
-            return .green
-        }
-        return .orange
-    }
 }

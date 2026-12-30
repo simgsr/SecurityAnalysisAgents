@@ -147,22 +147,57 @@ final class RequestEncodingTests: XCTestCase {
     func testFinalStateReportOrderingAndRoundTrip() throws {
         let json = """
         {
+          "final_report": "memo",
           "market_report": "market",
+          "sentiment_report": "sentiment",
           "news_report": "news",
+          "fundamentals_report": "fundamentals",
           "investment_plan": "plan",
           "trader_investment_plan": "trade",
           "final_trade_decision": "final",
-          "investment_debate_state": {"bull_history": "bull", "judge_decision": "judge"},
-          "risk_debate_state": {"aggressive_history": "agg", "judge_decision": "risk judge"}
+          "investment_debate_state": {
+            "bull_history": "bull",
+            "bear_history": "bear",
+            "judge_decision": "judge"
+          },
+          "risk_debate_state": {
+            "aggressive_history": "agg",
+            "conservative_history": "cons",
+            "neutral_history": "neutral",
+            "judge_decision": "risk judge"
+          }
         }
         """
         let state = try JSONDecoder().decode(FinalState.self, from: Data(json.utf8))
-        XCTAssertEqual(state.reportValues.map(\.section), [.market, .news, .investmentPlan, .trader, .final])
+        // Every original agent paper appears exactly once, alongside the
+        // Financial Report Writer's memo at the top.
+        XCTAssertEqual(state.reportValues.map(\.section), ReportSection.allCases)
+        XCTAssertEqual(state.value(for: .bullResearcher), "bull")
+        XCTAssertEqual(state.value(for: .bearResearcher), "bear")
+        XCTAssertEqual(state.value(for: .aggressiveRisk), "agg")
+        XCTAssertEqual(state.value(for: .conservativeRisk), "cons")
+        XCTAssertEqual(state.value(for: .neutralRisk), "neutral")
+        XCTAssertEqual(state.value(for: .investmentPlan), "plan")
+        XCTAssertEqual(state.value(for: .final), "final")
         let encoded = try JSONEncoder().encode(state)
         let decoded = try JSONDecoder().decode(FinalState.self, from: encoded)
         XCTAssertEqual(decoded, state)
         XCTAssertEqual(decoded.investmentDebateState?.bullHistory, "bull")
         XCTAssertEqual(decoded.riskDebateState?.judgeDecision, "risk judge")
+    }
+
+    func testFinalStateFallsBackToDebateDecisionsWithoutDuplicatingThem() throws {
+        let json = """
+        {
+          "investment_debate_state": {"judge_decision": "research judgment"},
+          "risk_debate_state": {"judge_decision": "portfolio judgment"}
+        }
+        """
+        let state = try JSONDecoder().decode(FinalState.self, from: Data(json.utf8))
+
+        XCTAssertEqual(state.reportValues.map(\.section), [.final, .investmentPlan])
+        XCTAssertEqual(state.value(for: .investmentPlan), "research judgment")
+        XCTAssertEqual(state.value(for: .final), "portfolio judgment")
     }
 }
 

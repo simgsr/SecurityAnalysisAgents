@@ -103,6 +103,7 @@ class MessageBuffer:
         "investment_plan": (None, "Research Manager"),
         "trader_investment_plan": (None, "Trader"),
         "final_trade_decision": (None, "Portfolio Manager"),
+        "final_report": (None, "Financial Report Writer"),
     }
 
     def __init__(self, max_length=100):
@@ -211,6 +212,7 @@ class MessageBuffer:
                 "investment_plan": "Research Team Decision",
                 "trader_investment_plan": "Trading Team Plan",
                 "final_trade_decision": "Portfolio Management Decision",
+                "final_report": "Investment Committee Brief",
             }
             self.current_report = (
                 f"### {section_titles[latest_section]}\n{latest_content}"
@@ -221,6 +223,12 @@ class MessageBuffer:
 
     def _update_final_report(self):
         report_parts = []
+
+        # The Report Writer's memo is the reader-facing summary and always
+        # comes first; the detailed working papers follow it.
+        if self.report_sections.get("final_report"):
+            report_parts.append("## Investment Committee Brief")
+            report_parts.append(f"{self.report_sections['final_report']}")
 
         # Analyst Team Reports - use .get() to handle missing sections
         analyst_sections = ["market_report", "sentiment_report", "news_report", "fundamentals_report"]
@@ -781,6 +789,17 @@ def display_complete_report(final_state):
     """Display the complete analysis report sequentially (avoids truncation)."""
     console.print()
     console.print(Rule("Complete Analysis Report", style="bold green"))
+
+    # 0. Readable investment memo from the Financial Report Writer
+    if final_state.get("final_report"):
+        console.print(
+            Panel(
+                Markdown(final_state["final_report"]),
+                title="Investment Committee Brief",
+                border_style="green",
+                padding=(1, 2),
+            )
+        )
 
     # I. Analyst Team Reports
     analysts = []

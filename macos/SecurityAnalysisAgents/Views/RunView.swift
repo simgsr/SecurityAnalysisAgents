@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RunView: View {
     @EnvironmentObject private var model: AppModel
+    @State private var scrollTarget: String?
 
     var body: some View {
         Group {
@@ -21,44 +22,118 @@ struct RunView: View {
                     Button("Run Again") { model.retryAnalysis() }
                         .disabled(!model.canStartAnalysis)
                 }
-                Button("Save Report…") {
-                    Task { await model.saveReport() }
+                if !availableSections.isEmpty {
+                    Menu {
+                        ForEach(availableSections) { section in
+                            Button(section.title) { scrollTarget = section.rawValue }
+                        }
+                    } label: {
+                        Label("Sections", systemImage: "list.bullet")
+                    }
+                    .help("Jump to a report section")
                 }
-                .disabled(model.runFinalState == nil || model.isSavingReport)
+                Menu {
+                    Button("Share Report…") { Task { await model.shareReport() } }
+                    Button("Copy Report") { model.copyReport() }
+                    Button("Copy Report as Markdown") { model.copyReportMarkdown() }
+                    Divider()
+                    Button("Export PDF…") { Task { await model.exportReport(.pdf) } }
+                    Button("Export HTML…") { Task { await model.exportReport(.html) } }
+                    Button("Export Markdown…") { Task { await model.exportReport(.markdown) } }
+                    Divider()
+                    Button("Save Full Report Tree…") { Task { await model.saveReport() } }
+                } label: {
+                    Label("Share & Export", systemImage: "square.and.arrow.up")
+                }
+                .disabled(!model.hasExportableReport || model.isSavingReport)
+                .help("Share, copy or export the completed report")
             }
         }
     }
 
     private var emptyState: some View {
-        ContentUnavailableView {
-            Label("No analysis yet", systemImage: "chart.line.uptrend.xyaxis")
-        } description: {
-            Text("Configure a ticker, provider and models, then press Run Analysis.")
-        } actions: {
-            Button("Go to Analyze") { model.destination = .analysis }
-                .buttonStyle(.borderedProminent)
+        VStack(spacing: 0) {
+            ContentUnavailableView {
+                Label("No analysis yet", systemImage: "chart.line.uptrend.xyaxis")
+            } description: {
+                Text("Configure a ticker, provider and models, then press Run Analysis.")
+            } actions: {
+                HStack {
+                    Button("Go to Analyze") { model.destination = .analysis }
+                        .buttonStyle(.borderedProminent)
+                    Button {
+                        Task { await model.loadLatestReport() }
+                    } label: {
+                        HStack(spacing: 6) {
+                            if model.isLoadingSavedReport {
+                                ProgressView().controlSize(.small)
+                            }
+                            Text(model.isLoadingSavedReport ? "Opening…" : "Open Last Saved Report")
+                        }
+                    }
+                    .disabled(model.isLoadingSavedReport)
+                }
+            }
+            if let feedback = model.saveFeedback {
+                feedbackBanner(feedback)
+                    .frame(maxWidth: 520)
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 28)
+            }
+        }
+    }
+
+    private var availableSections: [ReportSection] {
+        ReportSection.allCases.filter { section in
+            guard let content = model.runReports[section.rawValue] else { return false }
+            return !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+    }
+
+    /// While a run is in flight, show every possible section so the pending
+    /// ones are visible. On a finished or loaded run, show only what exists —
+    /// an older state log without the Report Writer should not claim a
+    /// "pending" Investment Committee Brief forever.
+    private var progressSections: [ReportSection] {
+        if model.isRunning { return ReportSection.allCases }
+        return ReportSection.allCases.filter { section in
+            model.runSections.contains(section.rawValue)
+                || !(model.runReports[section.rawValue] ?? "").isEmpty
         }
     }
 
     private var runContent: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                header
-                if let feedback = model.saveFeedback {
-                    feedbackBanner(feedback)
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 16) {
+                    header
+                    if let feedback = model.saveFeedback {
+                        feedbackBanner(feedback)
+                    }
+                    if let error = model.runError {
+                        errorBanner(error)
+                    }
+                    progressCard
+                    if let decision = model.runDecision, model.runPhase == .completed {
+                        decisionCard(decision)
+                    }
+                    reportsSection
+                    activitySection
                 }
-                if let error = model.runError {
-                    errorBanner(error)
-                }
-                progressCard
-                if let decision = model.runDecision, model.runPhase == .completed {
-                    decisionCard(decision)
-                }
-                reportsSection
-                activitySection
+                .padding(.horizontal, 20)
+                .padding(.vertical, 24)
+                // Cap the reading measure on a wide Mac window so prose stays
+                // near 90 characters per line rather than spanning 1100 pt.
+                .frame(maxWidth: 700, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .center)
             }
-            .padding(24)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .onChange(of: scrollTarget) { _, target in
+                guard let target else { return }
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    proxy.scrollTo(target, anchor: .top)
+                }
+                scrollTarget = nil
+            }
         }
     }
 
@@ -76,7 +151,7 @@ struct RunView: View {
                     }
                 }
                 .font(.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.readingSecondary)
             }
             Spacer()
             StatusBadge(text: statusText, color: statusColor)
@@ -110,31 +185,41 @@ struct RunView: View {
     }
 
     private var progressCard: some View {
-        SettingsCard("Progress", icon: "gauge.with.dots.needle.67percent") {
-            if model.runPhase.isActive {
+        SettingsCard(model.runLoadedFromDisk ? "Saved Run" : "Progress", icon: "gauge.with.dots.needle.67percent") {
+            if model.runLoadedFromDisk {
+                Label(
+                    "Loaded from the most recent report on disk. Live statistics and elapsed time were not saved with it.",
+                    systemImage: "internaldrive"
+                )
+                .font(.callout)
+                .foregroundStyle(Color.readingSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            } else if model.runPhase.isActive {
                 HStack(spacing: 10) {
                     ProgressView().controlSize(.small)
                     Text(model.runPhase == .cancelling ? "Stopping the analysis engine…" : "Analyzing — reports appear as agents finish.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.readingSecondary)
                 }
             } else if let finished = model.runFinishedAt {
                 Label(
                     "Finished at \(finished.formatted(date: .omitted, time: .shortened))",
                     systemImage: "clock"
                 )
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.readingSecondary)
             }
-            HStack(alignment: .top, spacing: 26) {
-                StatView(label: "LLM calls", value: "\(model.runStats.llmCalls)")
-                StatView(label: "Tool calls", value: "\(model.runStats.toolCalls)")
-                StatView(label: "Tokens in", value: "\(model.runStats.tokensIn)")
-                StatView(label: "Tokens out", value: "\(model.runStats.tokensOut)")
-                StatView(label: "Elapsed", value: formattedElapsed)
-                Spacer(minLength: 0)
+            if !model.runLoadedFromDisk {
+                HStack(alignment: .top, spacing: 26) {
+                    StatView(label: "LLM calls", value: model.runStats.llmCalls.formatted())
+                    StatView(label: "Tool calls", value: model.runStats.toolCalls.formatted())
+                    StatView(label: "Input tokens", value: model.runStats.tokensIn.formatted())
+                    StatView(label: "Output tokens", value: model.runStats.tokensOut.formatted())
+                    StatView(label: "Elapsed", value: formattedElapsed)
+                    Spacer(minLength: 0)
+                }
             }
             if !model.runSections.isEmpty {
                 HStack(spacing: 8) {
-                    ForEach(ReportSection.allCases) { section in
+                    ForEach(progressSections) { section in
                         let done = model.runSections.contains(section.rawValue)
                         Image(systemName: done ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(done ? Color.green : Color.secondary)
@@ -173,13 +258,12 @@ struct RunView: View {
             }
             if model.runReports.isEmpty {
                 Text(model.isRunning ? "Reports will appear here as agents finish." : "No report sections were produced.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readingSecondary)
             } else {
                 ForEach(ReportSection.allCases) { section in
                     if let content = model.runReports[section.rawValue], !content.isEmpty {
-                        SettingsCard(section.title, icon: section.icon) {
-                            MarkdownText(content: content)
-                        }
+                        ReportPaper(section: section, content: content)
+                            .id(section.rawValue)
                     }
                 }
             }
@@ -190,7 +274,7 @@ struct RunView: View {
         SettingsCard("Activity", icon: "list.bullet.rectangle") {
             if model.runMessages.isEmpty && model.runToolCalls.isEmpty {
                 Text(model.isRunning ? "Waiting for agent messages…" : "No activity recorded.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readingSecondary)
             }
             if !model.runMessages.isEmpty {
                 DisclosureGroup("Messages (\(model.runMessages.count))") {
@@ -199,7 +283,7 @@ struct RunView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(message.role.capitalized)
                                     .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.readingSecondary)
                                 Text(message.content)
                                     .font(.callout)
                                     .lineLimit(6)
@@ -217,7 +301,7 @@ struct RunView: View {
                         ForEach(model.runToolCalls.suffix(30)) { call in
                             HStack(alignment: .top, spacing: 8) {
                                 Image(systemName: "wrench.and.screwdriver")
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.readingSecondary)
                                     .accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(call.name)
@@ -225,7 +309,7 @@ struct RunView: View {
                                     if !call.args.isEmpty {
                                         Text(call.args)
                                             .font(.caption.monospaced())
-                                            .foregroundStyle(.secondary)
+                                            .foregroundStyle(Color.readingSecondary)
                                             .lineLimit(4)
                                     }
                                 }
