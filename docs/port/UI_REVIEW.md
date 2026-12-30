@@ -6,7 +6,9 @@ items below are remaining gaps and are marked **not verified**, not passed.
 
 ## Reviewed artifact
 
-- **Path:** `dist/SecurityAnalysisAgents.app`
+- **Path:** `dist/SecurityAnalysisAgents.app` and the installed
+  `/Applications/SecurityAnalysisAgents.app` (identical binary hash after
+  `make macos-install`)
 - **Bundle id:** `com.simgsr.SecurityAnalysisAgents`
 - **Version/build:** 0.3.1 (1), Release configuration
 - **Signing:** Apple Development signed; `codesign --verify --deep --strict` OK
@@ -14,14 +16,15 @@ items below are remaining gaps and are marked **not verified**, not passed.
   (minimum 900×620); system appearance dark, light checked with the app-local
   `SAA_AppearanceOverride` review default (removed afterwards)
 - **Binary fingerprint:** `shasum -a 256 …/Contents/MacOS/SecurityAnalysisAgents`
-  starts `f1fced52c81614353b26f88b` (built 09:42 local)
-- **Visible build (09:30 report build; report renderer unchanged in 09:42):**
-  sidebar `Engine ready, SecurityAnalysisAgents`; Run showed
-  `2802.HK`, `2026-12-30`, `Complete`, `Saved Run`, signal `Underweight`, 12
-  original agent reports; Run → `Open Last Saved Report` reopened the file.
-  The 09:42 build changed only the 4 s permission hint, table accessibility
-  labels and tests; launched with the unanswered Documents TCC prompt it showed
-  `Engine not ready` and the new hint (`tcc-onboarding-hint.png`).
+  starts `a095149086271364c9722352` (built 11:36 local; both paths match)
+- **Visible build (installed copy, 11:36):** the app launched from
+  `/Applications`, showed sidebar `Engine ready, SecurityAnalysisAgents`, and
+  Run → **Open Last Saved Report** loaded the new KSPI 2026-12-30 report:
+  **280,110-char AX tree, 189 `AXHeading`, 1,575 `AXStaticText`**, signal
+  `Underweight`, `Investment Committee Brief · 1,181 words · 6 min read` with
+  readable title/subtitle/paragraphs (screenshot
+  `installed-kspi-report.png`). The immediately prior `/Applications` copy was
+  the Dec 29 build (2.3 MB) and had no renderer — see finding 12.
 - **Evidence:** `docs/port/evidence/2026-12-29/` and
   `docs/port/evidence/2026-12-30/`
 
@@ -47,6 +50,7 @@ items below are remaining gaps and are marked **not verified**, not passed.
 | All original agents | Bull/Bear + three risk analysts are now separate readable sections (12 saved reports; 13 with the writer memo); Swift/Python tests cover ordering and the old Trader key alias |
 | Permission prompt | A macOS “SecurityAnalysisAgents would like to access files in your Documents folder” prompt was present (the checkout lives inside Documents). With it unanswered the Python child sat blocked in `open()` and the app showed “Loading provider catalog…”. After 4 s the app now shows “Allow access to your Documents folder?” with `Open Files & Folders Settings` (`x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders`) and `Refresh` — screenshot `tcc-onboarding-hint.png`; both buttons in AX. The reviewer did not answer the OS prompt (the user had allowed it earlier); the deep link was not clicked |
 | Artifact identity | Release app built by `make macos-app`, codesign verified, Info.plist id 0.3.1 (1), minimum OS 14.0; visible Run state matched this build |
+| Installed copy | `/Applications/SecurityAnalysisAgents.app` replaced by `make macos-install` (11:36, hash `a0951490…`); launched, engine ready, KSPI report loaded as block document — `installed-kspi-report.png` / `.ocr.txt` |
 | Automated checks | Swift 29 tests pass (parser blocks, cache identity, chart decode/fallback, HTML/PDF export, 612×792 geometry, clipboard path, protected-folder classification); Python 619 passed / 2 skipped; 28 targeted writer/bridge/reporting tests pass |
 
 ## Findings fixed in this pass
@@ -114,6 +118,15 @@ items below are remaining gaps and are marked **not verified**, not passed.
     `<table>`, no raw fence. `report-chart-rendered.png` is the `ImageRenderer`
     snapshot of the real chart values. A title-duplication prompt bug
     (`2802.HK (2802.HK)`) was fixed with a test.
+12. **“I see no changes” was a stale installed copy.** The reviewed build
+    existed only in `dist/`; Launchpad/Spotlight launched the Dec 29
+    `/Applications/SecurityAnalysisAgents.app` (2.3 MB, no renderer strings).
+    `make macos-install` now copies the 11:36 build (SHA prefix `a0951490…`)
+    there; launching that installed copy showed `Engine ready` and
+    `Open Last Saved Report` rendered the KSPI 2026-12-30 brief with
+    **189 AXHeading / 1,575 AXStaticText** (`installed-kspi-report.png`).
+    Build, install and launch the installed bundle for user-facing
+    verification — a green `dist/` build alone is not enough.
 
 ## Not verified / remaining gaps
 

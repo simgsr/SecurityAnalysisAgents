@@ -2,8 +2,8 @@
 
 Reviewed artifact: `dist/SecurityAnalysisAgents.app`, bundle
 `com.simgsr.SecurityAnalysisAgents`, version 0.3.1 (1), Release, Apple
-Development signed (`codesign --verify --deep --strict` OK), built 09:42
-local; binary sha256 starts `f1fced52c81614353b26f88b`.
+Development signed (`codesign --verify --deep --strict` OK), built 11:36
+local; binary sha256 starts `a095149086271364c9722352`.
 
 System appearance was **Dark**; the light images were taken with the app-local
 `SAA_AppearanceOverride` default (`light`), which was removed afterwards. No
@@ -19,12 +19,14 @@ global appearance setting was changed.
 | `report-light-sections-jump.png` | Result of the toolbar **Sections** menu jump: the view is positioned at `Neutral Risk Analyst` (773 words · 4 min read). This is the rendered proof that section navigation scrolls to a later report card. |
 | `tcc-onboarding-hint.png` | After the final rebuild the macOS Documents-folder prompt reappeared and the Python bridge waited >4 s. This app-window capture shows the new **EngineAccessHint** on Analyze: “Allow access to your Documents folder?”, guidance to click the system prompt, and the **Open Files & Folders Settings** + **Refresh** buttons. The system prompt was not answered by the reviewer. |
 | `report-chart-rendered.png` | SwiftUI `ReportChartView` rendered offscreen through `ImageRenderer` (`testChartViewRendersANonEmptyImage`) with the live writer’s chart values, on white, light appearance (1240×640 px): title, subtitle, six bar labels and the source caption are visible; `.ocr.txt` lists them. |
+| `installed-kspi-report.png` | Launched the **installed** `/Applications/SecurityAnalysisAgents.app` (11:36 build, SHA prefix `a0951490…`): Engine ready → Run → Open Last Saved Report → the KSPI 2026-12-30 report renders as `Investment Committee Brief · 1,181 words · 6 min read` with title/subtitle/headings/wrapped paragraphs. AX tree: 280,110 chars, 189 `AXHeading`, 1,575 `AXStaticText`. This is the proof the installed copy carries the renderer (the previous /Applications copy was the old Dec 29 build). |
 
 `.ocr.txt` files are the Vision OCR transcripts of each image
 (`/tmp/ocr` helper: Vision `VNRecognizeTextRequest`, accurate, no language
-correction, sorted into reading order). The report screenshots were captured
-on the preceding 09:30 build; the report renderer is unchanged by the 09:42
-onboarding-hint/table-label build (the hint screenshot is from 09:42). CUA
+correction, sorted into reading order). Report screenshots were captured on
+the 09:30 build; the 09:42 build added the onboarding hint and table labels;
+the final installed copy was re-verified at 11:36
+(`installed-kspi-report.png`). CUA
 screenshots themselves are not
 available to this model (`MODEL_DOES_NOT_SUPPORT_IMAGES`); the AX tree and
 these OCR transcripts are the evidence.

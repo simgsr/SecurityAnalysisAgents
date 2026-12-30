@@ -1,0 +1,35 @@
+y=0.966 x=0.202 Run
+y=0.966 x=0.846 Run Again
+y=0.923 x=0.011 Workspace
+y=0.892 x=0.015 L Analyze
+y=0.894 x=0.312 KSPI
+y=0.893 x=0.814 • Complete
+y=0.867 x=0.328 2026-12-30
+y=0.854 x=0.017 Providers
+y=0.814 x=0.016 y Run
+y=0.814 x=0.324 ( Opened the most recent saved report from disk.
+y=0.767 x=0.012 Python Engine
+y=0.743 x=0.026 Engine ready
+y=0.741 x=0.328 • Saved Run
+y=0.726 x=0.026 SecurityAnalysisAgents
+y=0.704 x=0.328 • Loaded from the most recent report on disk. Live statistics and elapsed time were not saved with it.
+y=0.668 x=0.779 Open Run Folder
+y=0.590 x=0.323 Signal
+y=0.549 x=0.323 Underweight
+y=0.487 x=0.311 Reports
+y=0.429 x=0.334 • Investment Committee Brief
+y=0.429 x=0.753 1,181 words • 6 min read
+y=0.389 x=0.334 KSPI - Investment Committee Brief
+y=0.350 x=0.333 2026-12-30 • Rating: Underweight • Reduce exposure toward an Underweight; trim into strength,
+y=0.327 x=0.334 retain a core, and do not add mid-range.
+y=0.275 x=0.333 Executive Summary
+y=0.242 x=0.336 The call is to reduce KSPI exposure toward an Underweight, not exit entirely. Existing holders should
+y=0.218 x=0.334 trim roughly one-third of the position into the 89.65-90.95 supply zone, where 12/21 saw a 1.85x-
+y=0.193 x=0.334 volume distributional rejection, while retaining a core on franchise quality and placing a hard stop
+y=0.170 x=0.334 below the 200-day SMA at 85.33.
+y=0.138 x=0.334 The timing matters because the stock is stuck at ~88.88 in the middle of an 87-90 range with no
+y=0.113 x=0.334 edge for adding, and the macro backdrop is actively hawkish: an 88% January Fed-hike probability,
+y=0.090 x=0.334 100% no-2026-cuts probability, and deteriorating Russia-Ukraine ceasefire odds. The bull case
+y=0.067 x=0.334 failed on three central pillars-AFS redeployment math, dividend floor, and operating-inflection
+y=0.044 x=0.334 translation to net income-while genuine quality prevents a full Sell.
+y=0.011 x=0.333 What would change the view is a daily close above 90.95 on volume above 500k, which would
